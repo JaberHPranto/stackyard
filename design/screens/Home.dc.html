@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+a:focus-visible{outline:2px solid #f8e192;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1180px; box-sizing: border-box; background: #111318; color: #eef0f4; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<span style="font: 600 20px/44px 'Outfit', system-ui, sans-serif; letter-spacing: -0.02em">[App name]</span>
+<span style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #a3a9b6"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: #88cca6"></span>Postgres sandbox ready</span>
+</header>
+
+<main style="max-width: 1296px; box-sizing: border-box; margin: 0 auto; padding: 52px 32px 48px; display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-start">
+
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+<div>
+<h1 style="margin: 0; font: 600 48px/52px 'Outfit', system-ui, sans-serif; letter-spacing: -0.03em; text-wrap: balance">Course platform database</h1>
+<p style="margin: 18px 0 0; max-width: 440px; font-size: 17px; line-height: 28px; color: #c9ced8">Design the database behind a site that sells video courses. Then load it with millions of rows and fix what slows down.</p>
+</div>
+
+<div style="border-radius: 18px; background: #1a1d24; border: 1px solid rgba(255,255,255,0.08); padding: 24px">
+<h2 style="margin: 0; font: 600 24px/30px 'Outfit', system-ui, sans-serif; letter-spacing: -0.02em">Many-to-many</h2>
+<p style="margin: 6px 0 0; color: #c9ced8">You're on the worked example. The task comes after a short warm-up.</p>
+<div role="img" aria-label="Two of six stages finished, on the third" style="display: flex; gap: 5px; margin-top: 20px"><span style="flex: 1; height: 5px; border-radius: 9px; background: #a8dadc"></span><span style="flex: 1; height: 5px; border-radius: 9px; background: #a8dadc"></span><span style="flex: 1; height: 5px; border-radius: 9px; background: #5d7c80"></span><span style="flex: 1; height: 5px; border-radius: 9px; background: #343a47"></span><span style="flex: 1; height: 5px; border-radius: 9px; background: #343a47"></span><span style="flex: 1; height: 5px; border-radius: 9px; background: #343a47"></span></div>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; margin-top: 22px; padding: 0 24px; border-radius: 999px; background: #f8e192; color: #181a20; font-weight: 700; text-decoration: none">Continue the lesson</a>
+</div>
+
+<div>
+<h2 style="margin: 0 0 10px; font-size: 15px; line-height: 22px; font-weight: 700">After this lab</h2>
+<p style="margin: 0; max-width: 440px; color: #a3a9b6">URL shortener, ticket booking, payments, chat, photo feed</p>
+</div>
+</div>
+
+<div style="flex: 1.5 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+<sc-for list="{{ parts }}" as="p" hint-placeholder-count="4">
+<section>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding-bottom: 10px; border-bottom: 1px solid #343a47"><h2 style="margin: 0; font: 600 20px/28px 'Outfit', system-ui, sans-serif; letter-spacing: -0.01em">{{ p.name }}</h2></div>
+<ol style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ p.units }}" as="u" hint-placeholder-count="3">
+<li style="display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.07)">
+<span style="width: 26px; height: 26px; flex: none; box-sizing: border-box; border-radius: 999px; border: 1.5px solid {{u.ring}}; background: {{u.fill}}; color: {{u.num}}; font-size: 12px; line-height: 23px; font-weight: 700; text-align: center">{{ u.n }}</span>
+<div style="flex: 1; min-width: 0"><div style="font-weight: 600; color: {{u.text}}">{{ u.lesson }}</div><div style="font-size: 14px; line-height: 21px; color: #a3a9b6">{{ u.task }}</div></div>
+<span style="font-size: 13px; color: {{u.stateColor}}">{{ u.state }}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = { ring: '#88cca6', fill: '#88cca6', num: '#12201a', text: '#eef0f4', state: 'Passed', stateColor: '#88cca6' };
+    const now = { ring: '#a8dadc', fill: 'transparent', num: '#a8dadc', text: '#eef0f4', state: 'In progress', stateColor: '#a8dadc' };
+    const next = { ring: '#4d5464', fill: 'transparent', num: '#a3a9b6', text: '#c9ced8', state: '', stateColor: '#a3a9b6' };
+    const load = { ...next, state: 'Load test', stateColor: '#f5a49d' };
+    const u = (n, lesson, task, s) => ({ n, lesson, task, ...s });
+    return { parts: [
+      { name: 'Model it', units: [
+        u(1, 'Entities and attributes', 'Find what the platform must remember', done),
+        u(2, 'Keys and one-to-many', 'Courses, modules and ordered lessons', done),
+        u(3, 'Many-to-many', 'Courses and instructors', now)] },
+      { name: 'Keep it correct', units: [
+        u(4, 'Constraints on a relationship', 'Enrolments that can\'t be duplicated', next),
+        u(5, 'Keeping historical values', 'The price paid survives a price rise', next),
+        u(6, 'Upserts', 'Resume a lesson and mark it completed', next),
+        u(7, 'Joins and aggregates', '\u201cMy courses\u201d with percent complete', next)] },
+      { name: 'Keep it fast', units: [
+        u(8, 'Indexes and query plans', '\u201cMy courses\u201d on millions of rows', load),
+        u(9, 'Write load and batching', '2,000 progress updates per second', load)] },
+      { name: 'On your own', units: [
+        u(10, 'Review', 'Redesign a booking database from a blank page', next)] }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel quest: reflect</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#12242b}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+button{font:inherit;cursor:pointer}
+button:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:4px solid #fff6d2;outline-offset:6px}
+textarea::placeholder{color:#a0b8b9;opacity:1}
+.k{color:#a8dadc}.d{color:#a0b8b9}.p{color:#f8e192}
+.t{border-collapse:separate;border-spacing:0}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 980px; box-sizing: border-box; background: #12242b; color: #f4f1e0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 36px; padding: 16px 32px 14px; background: #0d1b21">
+<a href="Quest-Map.dc.html" style="display: flex; align-items: center; min-height: 44px; color: #f4f1e0; text-decoration: none; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif">&lt; Map</a>
+<nav aria-label="Unit stages" style="flex: 1 1 560px; min-width: 0; overflow-x: auto; overflow-y: hidden">
+<ol style="list-style: none; margin: 0; padding: 50px 0 0; display: flex; gap: 6px; min-width: 660px; font: 400 22px/22px 'Jersey 10', system-ui, sans-serif">
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Problem.dc.html" style="color: inherit; text-decoration: none">Problem</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Concept.dc.html" style="color: inherit; text-decoration: none">Concept</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Lesson.dc.html" style="color: inherit; text-decoration: none">Example</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Warmup.dc.html" style="color: inherit; text-decoration: none">Warm-up</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #f8e192; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Task.dc.html" style="color: inherit; text-decoration: none">Task</a></li>
+<li aria-current="step" style="position: relative; flex: 1; text-align: center; color: #88cca6"><img src="../assets/chip-head.png" alt="" width="44" height="44" style="display: block; flex: none; image-rendering: pixelated; position: absolute; left: 50%; margin-left: -22px; bottom: 34px"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #88cca6; border-bottom: 4px solid rgba(0,0,0,0.28)"></span>Reflect</li>
+</ol>
+</nav>
+<span style="font: 400 24px/44px 'Jersey 10', system-ui, sans-serif; color: #cfdedb">Unit 3 of 10</span>
+</header>
+<main style="max-width: 1296px; box-sizing: border-box; margin: 0 auto; padding: 48px 32px 40px; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 44px 64px">
+<div aria-live="polite" style="flex: 1.6 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<h1 style="margin: 0; font: 400 52px/52px 'Jersey 10', system-ui, sans-serif; text-wrap: balance">Explain it to Chip</h1>
+<div style="display: flex; align-items: flex-end; gap: 18px"><img src="../assets/chip-head.png" alt="" width="88" height="88" style="display: block; flex: none; image-rendering: pixelated; "><p style="flex: 1; min-width: 0; margin: 4px; padding: 14px 20px 16px; background: #f4f1e0; color: #1b2a2e; font-size: 16px; line-height: 25px; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">Your tables pass. Now tell me why. You put <strong>position</strong> on the join table. Why not on the instructor?</p></div>
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><div><label for="a1" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Your explanation</label><textarea id="a1" rows="4" value="{{ a1 }}" onChange="{{ type1 }}" style="display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 4px solid #4a7681; border-radius: 0; background: #1b343d; color: #f4f1e0; font: inherit; font-size: 16px; line-height: 25px; resize: vertical"></textarea><div style="margin-top: 20px; padding: 0 4px"><button type="button" onClick="{{ next }}" style="min-height: 44px; padding: 0 20px; border: 0; background: #88cca6; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #88cca6, 0 4px 0 #4f8f6e, -4px 0 0 #88cca6, 4px 0 0 #88cca6">Send to Chip</button></div></div></sc-if>
+<sc-if value="{{ later }}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 0 106px; padding: 14px 20px 16px; background: #2c505b; font-size: 16px; line-height: 25px; white-space: pre-wrap">{{ a1 }}</p>
+<div style="display: flex; align-items: flex-end; gap: 18px"><img src="../assets/chip-head.png" alt="" width="88" height="88" style="display: block; flex: none; image-rendering: pixelated; "><p style="flex: 1; min-width: 0; margin: 4px; padding: 14px 20px 16px; background: #f4f1e0; color: #1b2a2e; font-size: 16px; line-height: 25px; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">Good, that's the reason. Now the cost. Say this platform only ever allows <strong>one instructor per course</strong>. Would you still build the join table?</p></div></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><div><label for="a2" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Your reply</label><textarea id="a2" rows="3" value="{{ a2 }}" onChange="{{ type2 }}" style="display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 4px solid #4a7681; border-radius: 0; background: #1b343d; color: #f4f1e0; font: inherit; font-size: 16px; line-height: 25px; resize: vertical"></textarea><div style="margin-top: 20px; padding: 0 4px"><button type="button" onClick="{{ next }}" style="min-height: 44px; padding: 0 20px; border: 0; background: #88cca6; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #88cca6, 0 4px 0 #4f8f6e, -4px 0 0 #88cca6, 4px 0 0 #88cca6">Reply</button></div></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 0 106px; padding: 14px 20px 16px; background: #2c505b; font-size: 16px; line-height: 25px; white-space: pre-wrap">{{ a2 }}</p>
+<div style="display: flex; align-items: flex-end; gap: 18px"><img src="../assets/chip-head.png" alt="" width="88" height="88" style="display: block; flex: none; image-rendering: pixelated; "><p style="flex: 1; min-width: 0; margin: 4px; padding: 14px 20px 16px; background: #f4f1e0; color: #1b2a2e; font-size: 16px; line-height: 25px; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">That's the tradeoff. One column is simpler and saves a join. The join table is worth it once a second instructor is likely, because changing later means moving live data.</p></div></sc-if>
+</div>
+<aside style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 32px; padding-top: 8px">
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}"><section><h2 style="margin: 0; font: 400 30px/32px 'Jersey 10', system-ui, sans-serif">A good explanation has</h2>
+<ul style="margin: 12px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 25px; color: #cfdedb"><li style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1)"><strong style="color: #f4f1e0">The reason.</strong> What does this choice make possible?</li><li style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1)"><strong style="color: #f4f1e0">The cost.</strong> What got slower or more complex?</li><li style="padding: 12px 0"><strong style="color: #f4f1e0">The limit.</strong> When would you choose differently?</li></ul>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 24px; color: #a9c0c0">Chip doesn't grade this. The star is for thinking it through.</p></section></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><section style="margin: 4px; padding: 22px 24px 26px; background: #f4f1e0; color: #1b2a2e; box-shadow: 0 -4px 0 #88cca6, 0 4px 0 #88cca6, -4px 0 0 #88cca6, 4px 0 0 #88cca6">
+<img src="../assets/chip-win.png" alt="Chip the beaver, holding a star" width="240" height="210" style="display: block; flex: none; image-rendering: pixelated; margin: 0 0 14px -6px">
+<h2 style="margin: 0; font: 400 38px/38px 'Jersey 10', system-ui, sans-serif">Unit 3 complete</h2>
+<div role="img" aria-label="Three of three stars" style="display: flex; gap: 8px; margin: 14px 0 12px"><img src="../assets/star.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "><img src="../assets/star.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "><img src="../assets/star.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "></div>
+<p style="margin: 0 0 20px; font-size: 16px; line-height: 25px">Next, you'll stop students from enrolling in the same course twice.</p>
+<div style="padding: 0 4px"><a href="Quest-Map.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #88cca6; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #88cca6, 0 4px 0 #4f8f6e, -4px 0 0 #88cca6, 4px 0 0 #88cca6">Back to the map</a></div>
+</section></sc-if>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, a1: 'Because the order is different for each course. The same instructor can be first on one course and second on another, so it can\'t live on the instructor.', a2: 'Probably not. A single instructor_id on course would be simpler and faster to read. I\'d switch if we ever planned to allow co-teachers.' }; }
+  renderVals() {
+    const s = this.state;
+    return { a1: s.a1, a2: s.a2, s0: s.step === 0, s1: s.step === 1, s2: s.step === 2, later: s.step > 0, open: s.step < 2,
+      type1: (e) => this.setState({ a1: e.target.value }), type2: (e) => this.setState({ a2: e.target.value }), next: () => this.setState({ step: s.step + 1 }) };
+  }
+}
+</script>
+</body>
+</html>

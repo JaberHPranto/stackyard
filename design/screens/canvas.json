@@ -1,0 +1,233 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-22T07:55:00Z"
+  },
+  "title": "Stackyard: app design",
+  "launch": {
+    "view": "canvas",
+    "page": "pixel"
+  },
+  "pages": [
+    {
+      "id": "brand",
+      "name": "Brand"
+    },
+    {
+      "id": "pixel",
+      "name": "Pixel quest"
+    },
+    {
+      "id": "modern",
+      "name": "Modern"
+    },
+    {
+      "id": "earlier",
+      "name": "Earlier ideas"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1240,
+      "title": "Lesson: worked example",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "modern"
+    },
+    "Task.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 840,
+      "title": "Task: write it and check it",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "modern"
+    },
+    "Load.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Break and fix: under load",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "modern"
+    },
+    "Home.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "title": "Lab home",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "modern"
+    },
+    "Quest-Map.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1090,
+      "title": "Map",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Lesson.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 1440,
+      "title": "3. Example",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Task.dc.html": {
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "5. Task",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Boss.dc.html": {
+      "x": 10640,
+      "y": 0,
+      "w": 1440,
+      "h": 1130,
+      "title": "Unit 8 boss: The Full Scan",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Brand-Name.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1050,
+      "title": "Stampede: name and logo",
+      "page": "earlier"
+    },
+    "Brand-Hati.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 960,
+      "title": "Stampede: mascot",
+      "page": "earlier"
+    },
+    "Brand-Rivet.dc.html": {
+      "x": 0,
+      "y": 1200,
+      "w": 1440,
+      "h": 1050,
+      "title": "Rivet: name and logo",
+      "page": "earlier"
+    },
+    "Brand-Riv.dc.html": {
+      "x": 1520,
+      "y": 1200,
+      "w": 1440,
+      "h": 1050,
+      "title": "Rivet: mascot",
+      "page": "earlier"
+    },
+    "Brand-Stackyard.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1050,
+      "title": "Name and logo",
+      "page": "brand"
+    },
+    "Brand-Chip.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1050,
+      "title": "Mascot",
+      "page": "brand"
+    },
+    "Quest-Problem.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1. Problem",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Concept.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "2. Concept",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Warmup.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 960,
+      "title": "4. Warm-up",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Reflect.dc.html": {
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 980,
+      "title": "6. Reflect",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Quest-Flood.dc.html": {
+      "x": 12160,
+      "y": 0,
+      "w": 1440,
+      "h": 1130,
+      "title": "Unit 9 boss: The Flood",
+      "page": "pixel",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Task.dc.html",
+    "Load.dc.html",
+    "Home.dc.html",
+    "Quest-Map.dc.html",
+    "Quest-Lesson.dc.html",
+    "Quest-Task.dc.html",
+    "Quest-Boss.dc.html",
+    "Brand-Name.dc.html",
+    "Brand-Hati.dc.html",
+    "Brand-Rivet.dc.html",
+    "Brand-Riv.dc.html",
+    "Brand-Stackyard.dc.html",
+    "Brand-Chip.dc.html",
+    "Quest-Problem.dc.html",
+    "Quest-Concept.dc.html",
+    "Quest-Warmup.dc.html",
+    "Quest-Reflect.dc.html",
+    "Quest-Flood.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

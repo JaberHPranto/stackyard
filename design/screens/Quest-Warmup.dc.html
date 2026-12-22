@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel quest: warm-up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#12242b}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+button{font:inherit;cursor:pointer}
+button:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:4px solid #fff6d2;outline-offset:6px}
+textarea::placeholder{color:#a0b8b9;opacity:1}
+.k{color:#a8dadc}.d{color:#a0b8b9}.p{color:#f8e192}
+.t{border-collapse:separate;border-spacing:0}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 960px; box-sizing: border-box; background: #12242b; color: #f4f1e0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 36px; padding: 16px 32px 14px; background: #0d1b21">
+<a href="Quest-Map.dc.html" style="display: flex; align-items: center; min-height: 44px; color: #f4f1e0; text-decoration: none; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif">&lt; Map</a>
+<nav aria-label="Unit stages" style="flex: 1 1 560px; min-width: 0; overflow-x: auto; overflow-y: hidden">
+<ol style="list-style: none; margin: 0; padding: 50px 0 0; display: flex; gap: 6px; min-width: 660px; font: 400 22px/22px 'Jersey 10', system-ui, sans-serif">
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Problem.dc.html" style="color: inherit; text-decoration: none">Problem</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Concept.dc.html" style="color: inherit; text-decoration: none">Concept</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Lesson.dc.html" style="color: inherit; text-decoration: none">Example</a></li>
+<li aria-current="step" style="position: relative; flex: 1; text-align: center; color: #a8dadc"><img src="../assets/chip-head.png" alt="" width="44" height="44" style="display: block; flex: none; image-rendering: pixelated; position: absolute; left: 50%; margin-left: -22px; bottom: 34px"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span>Warm-up</li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Task.dc.html" style="color: inherit; text-decoration: none">Task</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Reflect.dc.html" style="color: inherit; text-decoration: none">Reflect</a></li>
+</ol>
+</nav>
+<span style="font: 400 24px/44px 'Jersey 10', system-ui, sans-serif; color: #cfdedb">Unit 3 of 10</span>
+</header>
+<main style="max-width: 1296px; box-sizing: border-box; margin: 0 auto; padding: 48px 32px 40px; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 44px 64px">
+<div style="flex: 1.35 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+<div aria-live="polite" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 28px">
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}"><img src="../assets/chip-think.png" alt="Chip the beaver, thinking" width="240" height="210" style="display: block; flex: none; image-rendering: pixelated; margin: 0 -30px 0 -6px"></sc-if><sc-if value="{{ solved }}" hint-placeholder-val="{{ false }}"><img src="../assets/chip-win.png" alt="Chip the beaver, holding a star" width="240" height="210" style="display: block; flex: none; image-rendering: pixelated; margin: 0 -30px 0 -6px"></sc-if>
+<div style="flex: 1 1 300px; box-sizing: border-box; min-width: 0; padding: 18px 22px 20px; background: #f4f1e0; color: #1b2a2e; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">
+<div role="img" aria-label="{{ progress }}" style="display: flex; gap: 8px; margin-bottom: 10px"><sc-for list="{{ gems }}" as="g" hint-placeholder-count="3"><sc-if value="{{ g.full }}" hint-placeholder-val="{{ false }}"><img src="../assets/gem.png" alt="" width="24" height="20" style="display: block; flex: none; image-rendering: pixelated; "></sc-if><sc-if value="{{ g.empty }}" hint-placeholder-val="{{ true }}"><img src="../assets/gem.png" alt="" width="24" height="20" style="display: block; flex: none; image-rendering: pixelated; filter: grayscale(1); opacity: 0.35"></sc-if></sc-for></div>
+<h1 style="margin: 0; font: 400 36px/38px 'Jersey 10', system-ui, sans-serif; text-wrap: pretty">{{ question }}</h1>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 0 4px">
+<sc-for list="{{ opts }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 8px 18px; border: 0; color: #f4f1e0; font: 400 24px/26px 'Jersey 10', system-ui, sans-serif; text-align: left; box-shadow: 0 -4px 0 {{o.line}}, 0 4px 0 {{o.line}}, -4px 0 0 {{o.line}}, 4px 0 0 {{o.line}}; background: {{o.bg}}; min-height: 56px">{{ o.label }}</button></sc-for>
+</div>
+<div aria-live="polite" style="min-height: 116px"><sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font: 400 28px/30px 'Jersey 10', system-ui, sans-serif; color: {{tone}}">{{ verdict }}</p><p style="margin: 6px 0 0; max-width: 620px; font-size: 16px; line-height: 25px; color: #cfdedb">{{ why }}</p></sc-if></div>
+</div>
+<aside aria-label="The table in question" style="flex: 1 1 400px; min-width: 0; margin: 4px; box-sizing: border-box; background: #1b343d; box-shadow: 0 -4px 0 #4a7681, 0 4px 0 #4a7681, -4px 0 0 #4a7681, 4px 0 0 #4a7681">
+<h2 style="margin: 0; padding: 16px 22px 0; font: 400 26px/28px 'Jersey 10', system-ui, sans-serif">The table we're talking about</h2>
+<div style="overflow-x: auto; padding: 14px 22px 22px"><pre style="margin: 0; font: 400 13px/26px 'JetBrains Mono', monospace"><span class="k">CREATE TABLE</span> book_author (
+  book_id   bigint   <span class="k">NOT NULL</span>,
+  author_id bigint   <span class="k">NOT NULL</span>,
+  position  smallint <span class="k">NOT NULL</span>,
+  <span class="k">PRIMARY KEY</span> (book_id, author_id)
+);
+
+<span class="k">CREATE INDEX</span> book_author_author_idx
+  <span class="k">ON</span> book_author (author_id);</pre></div>
+</aside>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 0 4px"><a href="Quest-Lesson.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #2c505b; color: #f4f1e0; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #17323a, -4px 0 0 #2c505b, 4px 0 0 #2c505b">Back to the example</a><sc-if value="{{ more }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ next }}" style="min-height: 44px; padding: 0 20px; border: 0; background: #f8e192; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #c79f4c, -4px 0 0 #f8e192, 4px 0 0 #f8e192">Next question</button></sc-if><sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><a href="Quest-Task.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #f8e192; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #c79f4c, -4px 0 0 #f8e192, 4px 0 0 #f8e192">Start the task</a></sc-if></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: 0, pick: -1 }; }
+  renderVals() {
+    const Q = [
+      ['You insert the same book and author pair twice. What happens?', 1, [
+        ['Both rows are saved', 'That would be true without a primary key. Look at which columns it covers.'],
+        ['Postgres rejects the second one', 'The primary key covers both columns together, so each pair can exist only once.'],
+        ['The second replaces the first', 'A plain INSERT never overwrites a row. You would have to ask for that.']]],
+      ['Peter Straub wrote the foreword for one book. Where does that fact go?', 2, [
+        ['On author', 'Then it would be true for every book he wrote.'],
+        ['On book', 'Then you couldn\'t tell which of the book\'s authors wrote it.'],
+        ['On book_author', 'It is only true for that one pair, so it belongs on the row that holds the pair.']]],
+      ['You drop the index on author_id. Which query slows down?', 0, [
+        ['Find every book by one author', 'The primary key is sorted by book_id first, so it can\'t jump straight to an author.'],
+        ['List one book\'s authors', 'The primary key starts with book_id, so it still finds these quickly.'],
+        ['Both, equally', 'One of them can still use the primary key. Which column does it start with?']]]
+    ];
+    const { q, pick } = this.state, [question, right, O] = Q[q], ok = pick === right, solved = q + (ok ? 1 : 0);
+    return {
+      question, asking: !ok, solved: ok, answered: pick >= 0, tone: ok ? '#88cca6' : '#ffb3a8', verdict: ok ? 'That\'s it' : 'Not quite. Try again', why: pick >= 0 ? O[pick][1] : '',
+      progress: solved + ' of 3 answered', gems: [0, 1, 2].map((i) => ({ full: i < solved, empty: i >= solved })),
+      opts: O.map(([label], i) => { const on = pick === i; return { label, on, bg: on ? (ok ? '#24503f' : '#472c33') : '#1b343d', line: on ? (ok ? '#88cca6' : '#f28b82') : '#5b8791', pick: () => { if (!ok) this.setState({ pick: i }); } }; }),
+      more: ok && q < 2, done: ok && q === 2, next: () => this.setState({ q: q + 1, pick: -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

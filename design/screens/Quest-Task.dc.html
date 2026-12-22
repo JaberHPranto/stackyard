@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel quest: task</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#12242b}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+button{font:inherit;cursor:pointer}
+button:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:4px solid #fff6d2;outline-offset:6px}
+textarea::placeholder{color:#a0b8b9;opacity:1}
+.k{color:#a8dadc}.d{color:#a0b8b9}.p{color:#f8e192}
+.t{border-collapse:separate;border-spacing:0}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-direction: column; box-sizing: border-box; background: #12242b; color: #f4f1e0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 36px; padding: 16px 32px 14px; background: #0d1b21">
+<a href="Quest-Map.dc.html" style="display: flex; align-items: center; min-height: 44px; color: #f4f1e0; text-decoration: none; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif">&lt; Map</a>
+<nav aria-label="Unit stages" style="flex: 1 1 560px; min-width: 0; overflow-x: auto; overflow-y: hidden">
+<ol style="list-style: none; margin: 0; padding: 50px 0 0; display: flex; gap: 6px; min-width: 660px; font: 400 22px/22px 'Jersey 10', system-ui, sans-serif">
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Problem.dc.html" style="color: inherit; text-decoration: none">Problem</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Concept.dc.html" style="color: inherit; text-decoration: none">Concept</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Lesson.dc.html" style="color: inherit; text-decoration: none">Example</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Warmup.dc.html" style="color: inherit; text-decoration: none">Warm-up</a></li>
+<li aria-current="step" style="position: relative; flex: 1; text-align: center; color: #f8e192"><img src="../assets/chip-head.png" alt="" width="44" height="44" style="display: block; flex: none; image-rendering: pixelated; position: absolute; left: 50%; margin-left: -22px; bottom: 34px"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #f8e192; border-bottom: 4px solid rgba(0,0,0,0.28)"></span>Task</li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Reflect.dc.html" style="color: inherit; text-decoration: none">Reflect</a></li>
+</ol>
+</nav>
+<span style="font: 400 24px/44px 'Jersey 10', system-ui, sans-serif; color: #cfdedb">Unit 3 of 10</span>
+</header>
+<main style="flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: stretch; gap: 36px; padding: 40px 36px">
+
+<section aria-label="Task" style="flex: 1 1 300px; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0; font: 400 42px/41px 'Jersey 10', system-ui, sans-serif; letter-spacing: 0; text-wrap: balance">Who teaches a course?</h1>
+<p style="margin: 14px 0 0; color: #cfdedb">A course can have several instructors, and an instructor can teach several courses. The course page shows instructors in an order the course owner chooses.</p>
+</div>
+<div>
+<h2 style="margin: 0 0 10px; font-size: 15px; line-height: 22px; font-weight: 700">Write these operations</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 21px; color: #cfdedb">
+<li><span style="display: block; font: 500 13px/20px 'JetBrains Mono', monospace; color: #f4f1e0">add_instructor</span>Links an instructor to a course at a position</li>
+<li><span style="display: block; font: 500 13px/20px 'JetBrains Mono', monospace; color: #f4f1e0">list_course_instructors</span>Returns a course's instructors, in order</li>
+<li><span style="display: block; font: 500 13px/20px 'JetBrains Mono', monospace; color: #f4f1e0">list_instructor_courses</span>Returns everything one instructor teaches</li>
+</ul>
+</div>
+<a href="Quest-Lesson.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13C17 4 14 4.500 12 6Zm0 0v13"/></svg>Reopen the lesson</a>
+
+<div style="background: #1b343d; box-shadow: 0 -4px 0 #4a7681, 0 4px 0 #4a7681, -4px 0 0 #4a7681, 4px 0 0 #4a7681; padding: 18px 20px">
+<div style="display: flex; align-items: center; gap: 14px"><img src="../assets/chip-head.png" alt="" width="88" height="88" style="display: block; flex: none; image-rendering: pixelated; "><h2 style="margin: 0; font: 400 26px/26px 'Jersey 10', system-ui, sans-serif">Ask Chip</h2></div>
+<div aria-live="polite">
+<sc-for list="{{ hints }}" as="h" hint-placeholder-count="0"><p style="margin: 10px 0 0; font-size: 14px; line-height: 22px; color: #cfdedb">{{ h.text }}</p></sc-for>
+</div>
+<sc-if value="{{ more }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ hint }}" style="margin: 14px 0 4px 4px; min-height: 44px; padding: 0 20px; border: 0; background: #2c505b; color: #f4f1e0; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #17323a, -4px 0 0 #2c505b, 4px 0 0 #2c505b">{{ hintLabel }}</button></sc-if>
+</div>
+</section>
+
+<section aria-label="Your SQL" style="flex: 2.2 1 560px; min-width: 0; display: flex; flex-direction: column; background: #1b343d; box-shadow: 0 -4px 0 #4a7681, 0 4px 0 #4a7681, -4px 0 0 #4a7681, 4px 0 0 #4a7681">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: #a9c0c0; font: 500 13px/20px 'JetBrains Mono', monospace">schema.sql</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; border: 0; background: #2c505b; color: #f4f1e0; font: 500 13px/20px 'JetBrains Mono', monospace">operations.sql</button>
+<span style="flex: 1; text-align: right; padding-right: 8px; font-size: 13px; color: #a9c0c0">Saved</span>
+<button type="button" onClick="{{ run }}" style="min-height: 44px; padding: 0 20px; border: 0; background: #f8e192; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #c79f4c, -4px 0 0 #f8e192, 4px 0 0 #f8e192">{{ runLabel }}</button>
+</div>
+<div style="flex: 1; overflow-x: auto; padding: 18px 0 24px">
+<pre style="margin: 0; padding: 0 24px; min-width: 520px; font: 400 14px/28px 'JetBrains Mono', monospace"><span class="d">-- add_instructor</span>
+<span class="k">INSERT INTO</span> course_instructor
+  (course_id, instructor_id, position)
+<span class="k">VALUES</span> (<span class="p">:course_id</span>, <span class="p">:instructor_id</span>, <span class="p">:position</span>);
+
+<span class="d">-- list_course_instructors</span>
+<span class="k">SELECT</span> i.id, i.name
+<span class="k">FROM</span> course_instructor ci
+<span class="k">JOIN</span> instructor i <span class="k">ON</span> i.id = ci.instructor_id
+<span class="k">WHERE</span> ci.course_id = <span class="p">:course_id</span><sc-if value="{{ failing }}" hint-placeholder-val="{{ true }}">;</sc-if><sc-if value="{{ passed }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin: 0 -24px; padding: 0 24px; background: rgba(136,204,166,0.16)"><span class="k">ORDER BY</span> ci.position;</span></sc-if><span class="d" style="display: block; margin-top: 28px">-- list_instructor_courses</span><span class="k">SELECT</span> c.id, c.title
+<span class="k">FROM</span> course_instructor ci
+<span class="k">JOIN</span> course c <span class="k">ON</span> c.id = ci.course_id
+<span class="k">WHERE</span> ci.instructor_id = <span class="p">:instructor_id</span>;</pre>
+</div>
+</section>
+
+<section aria-label="Checks" aria-live="polite" style="flex: 1.25 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div>
+<div role="img" aria-label="{{ headline }}" style="display: flex; gap: 10px"><sc-for list="{{ gems }}" as="g" hint-placeholder-count="4"><img src="../assets/gem.png" alt="" width="36" height="30" style="display: block; flex: none; image-rendering: pixelated; "></sc-for><sc-if value="{{ failing }}" hint-placeholder-val="{{ true }}"><img src="../assets/gem-fail.png" alt="" width="36" height="30" style="display: block; flex: none; image-rendering: pixelated; "></sc-if><sc-if value="{{ passed }}" hint-placeholder-val="{{ false }}"><img src="../assets/gem.png" alt="" width="36" height="30" style="display: block; flex: none; image-rendering: pixelated; "></sc-if></div>
+<h2 style="margin: 12px 0 0; font: 400 36px/35px 'Jersey 10', system-ui, sans-serif; color: {{headColor}}">{{ headline }}</h2><span style="font-size: 14px; color: #a9c0c0">{{ took }}</span></div>
+
+<sc-if value="{{ failing }}" hint-placeholder-val="{{ true }}">
+<div style="margin: 4px; background: #472c33; box-shadow: 0 -4px 0 #f28b82, 0 4px 0 #f28b82, -4px 0 0 #f28b82, 4px 0 0 #f28b82; padding: 16px 18px">
+<h3 style="margin: 0; font: 400 26px/25px 'Jersey 10', system-ui, sans-serif; color: #ffc9bd">Instructors come back in the wrong order</h3>
+<dl style="margin: 14px 0 0; display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px 12px; font-size: 14px; line-height: 21px">
+<dt style="color: #dcbcba">Tried</dt><dd style="margin: 0">Added Rafi at position 2, then Mitu at position 1</dd>
+<dt style="color: #dcbcba">Expected</dt><dd style="margin: 0">Mitu, Rafi</dd>
+<dt style="color: #dcbcba">Got</dt><dd style="margin: 0">Rafi, Mitu</dd>
+</dl>
+</div>
+</sc-if>
+
+<ul style="list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 22px">
+<sc-if value="{{ passed }}" hint-placeholder-val="{{ false }}"><li style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#88cca6" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Passed" style="flex: none; margin-top: 1px"><path d="m5 12.500 4.500 4.500L19 7"/></svg>Two instructors come back in the chosen order</li></sc-if>
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+<li style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#88cca6" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Passed" style="flex: none; margin-top: 1px"><path d="m5 12.500 4.500 4.500L19 7"/></svg>{{ c.text }}</li>
+</sc-for>
+</ul>
+
+<sc-if value="{{ passed }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 4px; padding: 18px; background: #f4f1e0; color: #1b2a2e; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">
+<div style="display: flex; align-items: center; gap: 18px"><img src="../assets/link.png" alt="" width="64" height="64" style="display: block; flex: none; image-rendering: pixelated; "><div><h3 style="margin: 0; font: 400 30px/29px 'Jersey 10', system-ui, sans-serif">You earned Join Table</h3><p style="margin: 4px 0 0; font-size: 14px; line-height: 21px">One row per pair. Use it when both sides can have many.</p></div></div>
+<div role="img" aria-label="{{ starLabel }}" style="display: flex; gap: 8px; margin-top: 14px"><img src="../assets/star.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "><sc-if value="{{ clean }}" hint-placeholder-val="{{ true }}"><img src="../assets/star.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "></sc-if><sc-if value="{{ hinted }}" hint-placeholder-val="{{ false }}"><img src="../assets/star-off.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "></sc-if><img src="../assets/star-off.png" alt="" width="36" height="33" style="display: block; flex: none; image-rendering: pixelated; "></div>
+<p style="margin: 8px 0 18px; font-size: 14px; line-height: 21px">{{ starText }}</p>
+<a href="Quest-Reflect.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; margin-left: 4px; min-height: 44px; padding: 0 20px; border: 0; background: #88cca6; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #88cca6, 0 4px 0 #4f8f6e, -4px 0 0 #88cca6, 4px 0 0 #88cca6">Explain a choice</a>
+</div>
+</sc-if>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ok: false, hints: 0 }; }
+  renderVals() {
+    const { ok, hints } = this.state;
+    const H = [
+      'What decides the order of rows when a query doesn\'t ask for one?',
+      'Look at the last query in the worked example. What does its final line do?',
+      'You already store the position. Now sort by it when you read the list.'
+    ];
+    return {
+      clean: hints === 0, hinted: hints > 0, starLabel: hints ? 'One of three stars' : 'Two of three stars',
+      starText: hints ? 'One star for solving it. Explain a choice to Chip for another.' : 'Solved, and without hints. Explain a choice to Chip for the third star.',
+      gems: [1, 2, 3, 4].map((n) => ({ n })),
+      passed: ok, failing: !ok,
+      run: () => this.setState({ ok: !ok }),
+      runLabel: ok ? 'Show failed run' : 'Run checks',
+      headline: ok ? 'All 5 checks pass' : '4 of 5 checks pass',
+      headColor: ok ? '#88cca6' : '#f4f1e0',
+      took: ok ? 'Attempt 4' : 'Attempt 3',
+      hints: H.slice(0, hints).map((text) => ({ text })),
+      more: hints < H.length,
+      hintLabel: hints === 0 ? 'Ask me a question' : hints === 1 ? 'Point me to the lesson' : 'Tell me the approach',
+      hint: () => this.setState({ hints: hints + 1 }),
+      checks: ['Adding the same instructor twice is rejected', 'An unknown instructor is rejected', 'Deleting a course leaves no orphaned links', 'Finding an instructor\'s courses uses an index'].map((text) => ({ text }))
+    };
+  }
+}
+</script>
+</body>
+</html>

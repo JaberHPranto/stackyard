@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Break and fix under load</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111318}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #f8e192;outline-offset:2px}
+textarea::placeholder{color:#9298a8;opacity:1}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; background: #111318; color: #eef0f4; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<a href="Home.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #c9ced8; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Course platform database</a>
+<nav aria-label="Unit stages" style="flex: 1 1 560px; min-width: 0; overflow-x: auto">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; min-width: 680px; font-size: 13px; font-weight: 600; line-height: 18px; color: #a3a9b6">
+<li style="flex: 1; border-top: 3px solid #a8dadc; padding-top: 8px">Problem</li>
+<li style="flex: 1; border-top: 3px solid #a8dadc; padding-top: 8px">Concept</li>
+<li style="flex: 1; border-top: 3px solid #a8dadc; padding-top: 8px">Example</li>
+<li style="flex: 1; border-top: 3px solid #a8dadc; padding-top: 8px">Warm-up</li>
+<li style="flex: 1; border-top: 3px solid #f8e192; padding-top: 8px">Task</li>
+<li aria-current="step" style="flex: 1; border-top: 3px solid #f28b82; padding-top: 8px; color: #f5a49d">Break and fix</li>
+<li style="flex: 1; border-top: 3px solid #343a47; padding-top: 8px">Reflect</li>
+</ol>
+</nav>
+<span style="font-size: 14px; color: #a3a9b6">Unit 8 of 10</span>
+</header>
+
+<main style="max-width: 1296px; box-sizing: border-box; margin: 0 auto; padding: 44px 32px 40px; display: flex; flex-direction: column; gap: 36px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px">
+<div style="flex: 1 1 480px; min-width: 0">
+<h1 aria-live="polite" style="margin: 0; font: 600 44px/50px 'Outfit', system-ui, sans-serif; letter-spacing: -0.03em; text-wrap: balance">{{ headline }}</h1>
+<p style="margin: 14px 0 0; max-width: 580px; font-size: 17px; line-height: 28px; color: #c9ced8">Your query passed every check with 20 rows. This run uses 5 million progress rows and 20 clients asking at once.</p>
+</div>
+<div role="group" aria-label="Runs" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #1a1d24; border: 1px solid rgba(255,255,255,0.08)">
+<button type="button" onClick="{{ showA }}" aria-pressed="{{ isA }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: {{bgA}}; color: #eef0f4; font-size: 14px; font-weight: 600">Run 1</button>
+<button type="button" onClick="{{ showB }}" aria-pressed="{{ isB }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: {{bgB}}; color: #eef0f4; font-size: 14px; font-weight: 600">Run 2, with an index</button>
+</div>
+</div>
+
+<section aria-label="Results" style="display: flex; flex-wrap: wrap; gap: 28px 56px; padding: 26px 28px; border-radius: 18px; background: #1a1d24; border: 1px solid rgba(255,255,255,0.08)">
+<div style="flex: 2 1 420px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><span style="font: 600 56px/60px 'Outfit', system-ui, sans-serif; letter-spacing: -0.04em; color: {{tone}}">{{ p95 }}</span><span style="color: #c9ced8">for the slowest 5% of requests</span></div>
+<div style="position: relative; margin-top: 22px; height: 14px; border-radius: 999px; background: #2a303b"><div style="width: {{bar}}; min-width: 6px; height: 14px; border-radius: 999px; background: {{tone}}"></div><span aria-hidden="true" style="position: absolute; left: 6.25%; top: -6px; width: 2px; height: 26px; background: #eef0f4"></span></div>
+<div style="margin-top: 12px; padding-left: 6.25%; font-size: 13px; line-height: 20px; color: #c9ced8">Target: under 200 ms</div>
+</div>
+<div style="flex: 1 1 260px; display: flex; gap: 40px; align-items: flex-start">
+<div><div style="font: 600 32px/60px 'Outfit', system-ui, sans-serif; letter-spacing: -0.02em">{{ rps }}</div><div style="font-size: 14px; color: #a3a9b6">requests per second</div></div>
+<div><div style="font: 600 32px/60px 'Outfit', system-ui, sans-serif; letter-spacing: -0.02em">0</div><div style="font-size: 14px; color: #a3a9b6">errors</div></div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start">
+<section aria-label="Query plan" style="flex: 1.7 1 560px; min-width: 0">
+<h2 style="margin: 0; font: 600 22px/30px 'Outfit', system-ui, sans-serif; letter-spacing: -0.01em">Where the time goes in one request</h2>
+<div style="margin-top: 14px; overflow-x: auto">
+<div style="min-width: 520px">
+<sc-for list="{{ plan }}" as="n" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 20px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<div style="flex: 1.5 1 0; min-width: 0"><div style="padding-left: {{n.indent}}"><div style="font: 500 14px/20px 'JetBrains Mono', monospace; color: {{n.color}}">{{ n.op }}</div><div style="font-size: 13px; line-height: 20px; color: #a3a9b6">{{ n.note }}</div></div></div>
+<div style="flex: 1; height: 10px; border-radius: 999px; background: #232832"><div style="width: {{n.w}}; min-width: 4px; height: 10px; border-radius: 999px; background: {{n.color}}"></div></div>
+<div style="width: 76px; text-align: right; font: 400 13px/20px 'JetBrains Mono', monospace">{{ n.ms }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<button type="button" style="margin-top: 12px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #a8dadc; font-size: 14px; font-weight: 600">Show the full EXPLAIN ANALYZE output</button>
+</section>
+
+<section aria-label="What to do next" style="flex: 1 1 340px; min-width: 0">
+<sc-if value="{{ isA }}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font: 600 22px/30px 'Outfit', system-ui, sans-serif; letter-spacing: -0.01em">Find the cause, then fix it</h2>
+<p style="margin: 12px 0 20px; color: #c9ced8">Postgres read all 5 million rows to keep 120 of them. Change your schema so it can go straight to one student's rows, then run the load again.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" onClick="{{ showB }}" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #f8e192; color: #181a20; font-weight: 700">Edit schema</button><button type="button" style="min-height: 48px; padding: 0 18px; border: 1px solid #454c5b; border-radius: 999px; background: transparent; color: #eef0f4; font-weight: 600">Get a hint</button></div>
+</sc-if>
+<sc-if value="{{ isB }}" hint-placeholder-val="{{ false }}">
+<label for="tradeoff" style="display: block; font: 600 22px/30px 'Outfit', system-ui, sans-serif; letter-spacing: -0.01em">What did this index cost you?</label>
+<p style="margin: 8px 0 14px; color: #c9ced8">Reads got faster. Something else got slower. Answer in a sentence or two.</p>
+<textarea id="tradeoff" rows="3" placeholder="Every time a student saves progress…" style="display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; border: 1px solid #454c5b; background: #1a1d24; color: #eef0f4; font: inherit; resize: vertical"></textarea>
+<button type="button" style="margin-top: 14px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #88cca6; color: #12201a; font-weight: 700">Send to the coach</button>
+</sc-if>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { run: 1 }; }
+  renderVals() {
+    const a = this.state.run === 1, red = '#f28b82', green = '#88cca6', quiet = '#c9ced8';
+    const plan = a ? [
+      { op: 'Aggregate', note: 'Counts completed lessons per course', ms: '4 ms', w: '0.200%', indent: '0px', color: quiet },
+      { op: 'Hash Join', note: 'Matches progress to lessons', ms: '21 ms', w: '0.800%', indent: '20px', color: quiet },
+      { op: 'Seq Scan on lesson_progress', note: 'Reads 5,000,000 rows, keeps 120', ms: '2,790 ms', w: '99%', indent: '40px', color: red }
+    ] : [
+      { op: 'Aggregate', note: 'Counts completed lessons per course', ms: '0.3 ms', w: '4%', indent: '0px', color: quiet },
+      { op: 'Hash Join', note: 'Matches progress to lessons', ms: '5.9 ms', w: '69%', indent: '20px', color: quiet },
+      { op: 'Index Scan on lesson_progress', note: 'Reads 120 rows, keeps 120', ms: '2.3 ms', w: '27%', indent: '40px', color: green }
+    ];
+    return {
+      isA: a, isB: !a, plan,
+      showA: () => this.setState({ run: 1 }), showB: () => this.setState({ run: 2 }),
+      bgA: a ? '#343b48' : 'transparent', bgB: a ? 'transparent' : '#343b48',
+      headline: a ? '\u201cMy courses\u201d takes 3 seconds' : '\u201cMy courses\u201d now takes 14 ms',
+      p95: a ? '3,120 ms' : '14 ms', bar: a ? '97.500%' : '0.440%', rps: a ? '7' : '2,150', tone: a ? red : green
+    };
+  }
+}
+</script>
+</body>
+</html>

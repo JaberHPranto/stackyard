@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel quest: map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#12242b}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+button{font:inherit;cursor:pointer}
+button:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:4px solid #fff6d2;outline-offset:6px}
+textarea::placeholder{color:#a0b8b9;opacity:1}
+.k{color:#a8dadc}.d{color:#a0b8b9}.p{color:#f8e192}
+.t{border-collapse:separate;border-spacing:0}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 1090px; box-sizing: border-box; background: #19434f; color: #f4f1e0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; padding: 14px 32px; background: #0d1b21">
+<span style="display: flex; align-items: center; gap: 14px; font: 400 36px/44px 'Jersey 10', system-ui, sans-serif; color: #f8e192"><img src="../assets/chip-icon.png" alt="" width="48" height="48" style="display: block; flex: none; image-rendering: pixelated; ">Stackyard</span>
+<h1 style="margin: 0; font: 400 26px/28px 'Jersey 10', system-ui, sans-serif; color: #cfdedb">Lab 1: Course platform database</h1>
+<span style="display: flex; align-items: center; gap: 10px; font: 400 26px/28px 'Jersey 10', system-ui, sans-serif"><img src="../assets/star.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; ">5 of 30 stars</span>
+</header>
+<div style="overflow-x: auto">
+<div style="position: relative; min-width: 1080px; aspect-ratio: 16 / 9; max-width: 1920px; margin: 0 auto">
+<img src="../assets/map.png" alt="Island map with a path through four regions" style="position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated">
+<div style="position: absolute; left: 19.17%; top: 32.59%; transform: translate(-50%, -50%); padding: 2px 14px 4px; background: #f3dfae; color: #3a2a22; font: 400 26px/25px 'Jersey 10', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 -4px 0 #8a6d55, 0 4px 0 #8a6d55, -4px 0 0 #8a6d55, 4px 0 0 #8a6d55">Model Meadow</div>
+<div style="position: absolute; left: 49.17%; top: 14.81%; transform: translate(-50%, -50%); padding: 2px 14px 4px; background: #f3dfae; color: #3a2a22; font: 400 26px/25px 'Jersey 10', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 -4px 0 #8a6d55, 0 4px 0 #8a6d55, -4px 0 0 #8a6d55, 4px 0 0 #8a6d55">Constraint Keep</div>
+<div style="position: absolute; left: 73.33%; top: 8.89%; transform: translate(-50%, -50%); padding: 2px 14px 4px; background: #f3dfae; color: #3a2a22; font: 400 26px/25px 'Jersey 10', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 -4px 0 #8a6d55, 0 4px 0 #8a6d55, -4px 0 0 #8a6d55, 4px 0 0 #8a6d55">Load Peaks</div>
+<div style="position: absolute; left: 89.17%; top: 92.59%; transform: translate(-50%, -50%); padding: 2px 14px 4px; background: #f3dfae; color: #3a2a22; font: 400 26px/25px 'Jersey 10', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 -4px 0 #8a6d55, 0 4px 0 #8a6d55, -4px 0 0 #8a6d55, 4px 0 0 #8a6d55">Solo Isle</div>
+<div style="position: absolute; left: 10.42%; top: 63.70%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go1 }}" aria-pressed="{{ on1 }}" aria-label="Unit 1" style="width: 44px; height: 44px; padding: 0; border: 0; background: #88cca6; color: #1b2a2e; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r1}}, 0 4px 0 {{r1}}, -4px 0 0 {{r1}}, 4px 0 0 {{r1}}, inset 0 -4px 0 #4f8f6e">1</button><span role="img" aria-label="3 stars" style="position: absolute; left: 50%; top: 50px; margin-left: -40px; display: flex; gap: 4px"><img src="../assets/star.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; "><img src="../assets/star.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; "><img src="../assets/star.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; "></span></div>
+<div style="position: absolute; left: 18.75%; top: 75.93%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go2 }}" aria-pressed="{{ on2 }}" aria-label="Unit 2" style="width: 44px; height: 44px; padding: 0; border: 0; background: #88cca6; color: #1b2a2e; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r2}}, 0 4px 0 {{r2}}, -4px 0 0 {{r2}}, 4px 0 0 {{r2}}, inset 0 -4px 0 #4f8f6e">2</button><span role="img" aria-label="2 stars" style="position: absolute; left: 50%; top: 50px; margin-left: -40px; display: flex; gap: 4px"><img src="../assets/star.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; "><img src="../assets/star.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; "><img src="../assets/star-off.png" alt="" width="24" height="22" style="display: block; flex: none; image-rendering: pixelated; "></span></div>
+<div style="position: absolute; left: 27.08%; top: 62.22%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go3 }}" aria-pressed="{{ on3 }}" aria-label="Unit 3" style="width: 44px; height: 44px; padding: 0; border: 0; background: #f8e192; color: #1b2a2e; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r3}}, 0 4px 0 {{r3}}, -4px 0 0 {{r3}}, 4px 0 0 {{r3}}, inset 0 -4px 0 #c79f4c">3</button><img src="../assets/chip-idle.png" alt="Chip is here" width="160" height="140" style="display: block; flex: none; image-rendering: pixelated; position: absolute; left: -42px; bottom: 50px; pointer-events: none"></div>
+<div style="position: absolute; left: 37.08%; top: 68.89%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go4 }}" aria-pressed="{{ on4 }}" aria-label="Unit 4" style="width: 44px; height: 44px; padding: 0; border: 0; background: #2c505b; color: #f4f1e0; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r4}}, 0 4px 0 {{r4}}, -4px 0 0 {{r4}}, 4px 0 0 {{r4}}, inset 0 -4px 0 #17323a">4</button></div>
+<div style="position: absolute; left: 40.83%; top: 47.41%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go5 }}" aria-pressed="{{ on5 }}" aria-label="Unit 5" style="width: 44px; height: 44px; padding: 0; border: 0; background: #2c505b; color: #f4f1e0; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r5}}, 0 4px 0 {{r5}}, -4px 0 0 {{r5}}, 4px 0 0 {{r5}}, inset 0 -4px 0 #17323a">5</button></div>
+<div style="position: absolute; left: 50.62%; top: 34.07%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go6 }}" aria-pressed="{{ on6 }}" aria-label="Unit 6" style="width: 44px; height: 44px; padding: 0; border: 0; background: #2c505b; color: #f4f1e0; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r6}}, 0 4px 0 {{r6}}, -4px 0 0 {{r6}}, 4px 0 0 {{r6}}, inset 0 -4px 0 #17323a">6</button></div>
+<div style="position: absolute; left: 60.00%; top: 48.89%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go7 }}" aria-pressed="{{ on7 }}" aria-label="Unit 7" style="width: 44px; height: 44px; padding: 0; border: 0; background: #2c505b; color: #f4f1e0; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r7}}, 0 4px 0 {{r7}}, -4px 0 0 {{r7}}, 4px 0 0 {{r7}}, inset 0 -4px 0 #17323a">7</button></div>
+<div style="position: absolute; left: 69.58%; top: 59.26%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go8 }}" aria-pressed="{{ on8 }}" aria-label="Unit 8" style="width: 44px; height: 44px; padding: 0; border: 0; background: #f28b82; color: #1b2a2e; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r8}}, 0 4px 0 {{r8}}, -4px 0 0 {{r8}}, 4px 0 0 {{r8}}, inset 0 -4px 0 #b0524f">8</button></div>
+<div style="position: absolute; left: 75.83%; top: 41.48%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go9 }}" aria-pressed="{{ on9 }}" aria-label="Unit 9" style="width: 44px; height: 44px; padding: 0; border: 0; background: #f28b82; color: #1b2a2e; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r9}}, 0 4px 0 {{r9}}, -4px 0 0 {{r9}}, 4px 0 0 {{r9}}, inset 0 -4px 0 #b0524f">9</button></div>
+<div style="position: absolute; left: 89.17%; top: 78.52%; margin: -22px 0 0 -22px; width: 44px; height: 44px"><button type="button" onClick="{{ go10 }}" aria-pressed="{{ on10 }}" aria-label="Unit 10" style="width: 44px; height: 44px; padding: 0; border: 0; background: #2c505b; color: #f4f1e0; font: 400 30px/40px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 {{r10}}, 0 4px 0 {{r10}}, -4px 0 0 {{r10}}, 4px 0 0 {{r10}}, inset 0 -4px 0 #17323a">10</button></div>
+</div>
+</div>
+<section aria-live="polite" aria-label="Selected unit" style="position: relative; max-width: 1296px; box-sizing: border-box; margin: -20px auto 0; padding: 0 36px 44px; display: flex; flex-wrap: wrap; gap: 36px 44px; align-items: stretch">
+<div style="flex: 1.7 1 520px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; padding: 22px 26px 26px; background: #f4f1e0; color: #1b2a2e; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">
+<div style="flex: 1 1 320px; min-width: 0"><h2 style="margin: 0; font: 400 40px/39px 'Jersey 10', system-ui, sans-serif">{{ title }}</h2><p style="margin: 6px 0 0; font-size: 16px; line-height: 25px">{{ text }}</p></div>
+<sc-if value="{{ now }}" hint-placeholder-val="{{ true }}"><a href="Quest-Lesson.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #88cca6; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #88cca6, 0 4px 0 #4f8f6e, -4px 0 0 #88cca6, 4px 0 0 #88cca6">Continue lesson</a></sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><button type="button" style="min-height: 44px; padding: 0 20px; border: 0; background: #2c505b; color: #f4f1e0; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #17323a, -4px 0 0 #2c505b, 4px 0 0 #2c505b">Play again</button></sc-if>
+<sc-if value="{{ boss }}" hint-placeholder-val="{{ false }}"><a href="Quest-Boss.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #f28b82; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #f28b82, 0 4px 0 #b0524f, -4px 0 0 #f28b82, 4px 0 0 #f28b82">Preview the boss</a></sc-if>
+<sc-if value="{{ flood }}" hint-placeholder-val="{{ false }}"><a href="Quest-Flood.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #f28b82; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #f28b82, 0 4px 0 #b0524f, -4px 0 0 #f28b82, 4px 0 0 #f28b82">Preview the boss</a></sc-if>
+<sc-if value="{{ later }}" hint-placeholder-val="{{ false }}"><button type="button" style="min-height: 44px; padding: 0 20px; border: 0; background: #2c505b; color: #f4f1e0; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #17323a, -4px 0 0 #2c505b, 4px 0 0 #2c505b">Skip ahead</button></sc-if>
+</div>
+<div style="flex: 1 1 340px; min-width: 0; padding: 18px 24px 24px; background: #12303a; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #2c505b, -4px 0 0 #2c505b, 4px 0 0 #2c505b">
+<h2 style="margin: 0 0 16px; font: 400 26px/26px 'Jersey 10', system-ui, sans-serif">Concept cards</h2>
+<ul style="list-style: none; margin: 0; padding: 0 4px; display: flex; flex-wrap: wrap; gap: 16px"><li style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #f4f1e0; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192"><img src="../assets/table.png" alt="Entity" width="48" height="48" style="display: block; flex: none; image-rendering: pixelated; "></li><li style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: #f4f1e0; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192"><img src="../assets/key.png" alt="Primary key" width="48" height="48" style="display: block; flex: none; image-rendering: pixelated; "></li><li aria-hidden="true" style="width: 56px; height: 56px; background: #17363f; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #2c505b, -4px 0 0 #2c505b, 4px 0 0 #2c505b"></li><li aria-hidden="true" style="width: 56px; height: 56px; background: #17363f; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #2c505b, -4px 0 0 #2c505b, 4px 0 0 #2c505b"></li><li aria-hidden="true" style="width: 56px; height: 56px; background: #17363f; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #2c505b, -4px 0 0 #2c505b, 4px 0 0 #2c505b"></li></ul>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1090}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { u: 3 }; }
+  renderVals() {
+    const u = this.state.u, D = [
+      ['Entities and attributes', 'Three stars. You found everything the platform has to remember.'],
+      ['Keys and one-to-many', 'Two stars. Explain a choice to earn the third.'],
+      ['Many-to-many', 'You\'re on the worked example. A short warm-up comes next, then your task.'],
+      ['Constraints on a relationship', 'Learn from event registrations, then stop students enrolling twice.'],
+      ['Keeping historical values', 'Learn from shop orders, then keep the price a student paid.'],
+      ['Upserts', 'Learn from a podcast player, then let students resume a lesson.'],
+      ['Joins and aggregates', 'Learn from a reading challenge, then show percent complete.'],
+      ['Indexes and query plans', 'Boss: The Full Scan. It reads 5 million rows to find 120.'],
+      ['Write load and batching', 'Boss: The Flood. 2,000 progress updates arrive every second.'],
+      ['Review', 'No lesson and no example. Redesign a booking database from a blank page.']
+    ];
+    const v = { title: u + '. ' + D[u - 1][0], text: D[u - 1][1], now: u === 3, done: u < 3, boss: u === 8, flood: u === 9, later: u > 3 && u !== 8 && u !== 9 };
+    for (let n = 1; n <= 10; n++) { v['go' + n] = () => this.setState({ u: n }); v['on' + n] = u === n; v['r' + n] = u === n ? '#fff6d2' : '#10181d'; }
+    return v;
+  }
+}
+</script>
+</body>
+</html>

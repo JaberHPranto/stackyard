@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel quest: concept</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#12242b}
+a{color:#a8dadc}a:hover{color:#cfeeef}
+button{font:inherit;cursor:pointer}
+button:active{transform:translateY(2px)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:4px solid #fff6d2;outline-offset:6px}
+textarea::placeholder{color:#a0b8b9;opacity:1}
+.k{color:#a8dadc}.d{color:#a0b8b9}.p{color:#f8e192}
+.t{border-collapse:separate;border-spacing:0}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; background: #12242b; color: #f4f1e0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 36px; padding: 16px 32px 14px; background: #0d1b21">
+<a href="Quest-Map.dc.html" style="display: flex; align-items: center; min-height: 44px; color: #f4f1e0; text-decoration: none; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif">&lt; Map</a>
+<nav aria-label="Unit stages" style="flex: 1 1 560px; min-width: 0; overflow-x: auto; overflow-y: hidden">
+<ol style="list-style: none; margin: 0; padding: 50px 0 0; display: flex; gap: 6px; min-width: 660px; font: 400 22px/22px 'Jersey 10', system-ui, sans-serif">
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Problem.dc.html" style="color: inherit; text-decoration: none">Problem</a></li>
+<li aria-current="step" style="position: relative; flex: 1; text-align: center; color: #a8dadc"><img src="../assets/chip-head.png" alt="" width="44" height="44" style="display: block; flex: none; image-rendering: pixelated; position: absolute; left: 50%; margin-left: -22px; bottom: 34px"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #a8dadc; border-bottom: 4px solid rgba(0,0,0,0.28)"></span>Concept</li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Lesson.dc.html" style="color: inherit; text-decoration: none">Example</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Warmup.dc.html" style="color: inherit; text-decoration: none">Warm-up</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Task.dc.html" style="color: inherit; text-decoration: none">Task</a></li>
+<li style="position: relative; flex: 1; text-align: center; color: #a9c0c0"><span aria-hidden="true" style="display: block; height: 10px; margin-bottom: 4px; background: #2c505b; border-bottom: 4px solid rgba(0,0,0,0.28)"></span><a href="Quest-Reflect.dc.html" style="color: inherit; text-decoration: none">Reflect</a></li>
+</ol>
+</nav>
+<span style="font: 400 24px/44px 'Jersey 10', system-ui, sans-serif; color: #cfdedb">Unit 3 of 10</span>
+</header>
+<main style="max-width: 1296px; box-sizing: border-box; margin: 0 auto; padding: 48px 32px 40px; display: flex; flex-direction: column; gap: 44px">
+<div style="max-width: 860px; flex: none; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 28px">
+<img src="../assets/chip-teach.png" alt="Chip the beaver, pointing at the lesson" width="240" height="210" style="display: block; flex: none; image-rendering: pixelated; margin: 0 -24px 0 -6px">
+<div style="flex: 1 1 250px; box-sizing: border-box; min-width: 0; padding: 18px 22px 20px; background: #f4f1e0; color: #1b2a2e; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #f8e192, -4px 0 0 #f8e192, 4px 0 0 #f8e192">
+<h1 style="margin: 0; font: 400 44px/43px 'Jersey 10', system-ui, sans-serif; text-wrap: balance">Make each link a row</h1>
+<p style="margin: 8px 0 0; font-size: 16px; line-height: 25px">A book can have many authors, and an author can write many books. No single column can hold that. So give the links a table of their own, called a <strong>join table</strong>.</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 44px 64px; align-items: flex-start">
+<section aria-label="Who wrote what" style="flex: 1.15 1 520px; min-width: 0">
+<h2 style="margin: 0; font: 400 30px/32px 'Jersey 10', system-ui, sans-serif">Who wrote what?</h2>
+<p style="margin: 6px 0 18px; font-size: 16px; line-height: 25px; color: #cfdedb">Click a square to link a book and an author. Watch the table.</p>
+<div style="overflow-x: auto; padding: 4px">
+<div style="min-width: 460px; display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: 16px 18px; align-items: center">
+<span></span><span style="text-align: center; font: 400 24px/26px 'Jersey 10', system-ui, sans-serif; color: #a9c0c0">Stephen King</span><span style="text-align: center; font: 400 24px/26px 'Jersey 10', system-ui, sans-serif; color: #a9c0c0">Peter Straub</span>
+<sc-for list="{{ cells }}" as="c" hint-placeholder-count="9">
+<sc-if value="{{ c.name }}" hint-placeholder-val="{{ false }}"><span style="font: 400 26px/28px 'Jersey 10', system-ui, sans-serif">{{ c.name }}</span></sc-if>
+<sc-if value="{{ c.cell }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ c.flip }}" aria-pressed="{{ c.on }}" aria-label="{{ c.label }}" style="height: 76px; padding: 0; border: 0; display: flex; align-items: center; justify-content: center; background: {{c.bg}}; box-shadow: 0 -4px 0 {{c.line}}, 0 4px 0 {{c.line}}, -4px 0 0 {{c.line}}, 4px 0 0 {{c.line}}"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ true }}"><img src="../assets/link.png" alt="" width="48" height="48" style="display: block; flex: none; image-rendering: pixelated; "></sc-if></button></sc-if>
+</sc-for>
+</div>
+</div>
+</section>
+<section aria-live="polite" aria-label="The join table" style="flex: 1 1 400px; min-width: 0">
+<h2 style="margin: 0; font: 500 16px/32px 'JetBrains Mono', monospace; color: #a8dadc">book_author</h2>
+<div style="margin: 10px 4px 0; min-height: 210px; background: #24505a; box-shadow: 0 -4px 0 #a8dadc, 0 4px 0 #a8dadc, -4px 0 0 #a8dadc, 4px 0 0 #a8dadc">
+<table class="t" style="width: 100%; text-align: left; font: 400 14px/22px 'JetBrains Mono', monospace"><thead><tr><th scope="col" style="padding: 11px 16px; font-weight: 400; color: #a0b8b9; border-bottom: 1px solid #2e4f59; color: #c3d8d8; border-color: #3c6d77">book_id</th><th scope="col" style="padding: 11px 16px; font-weight: 400; color: #a0b8b9; border-bottom: 1px solid #2e4f59; color: #c3d8d8; border-color: #3c6d77">author_id</th></tr></thead>
+<tbody><sc-for list="{{ links }}" as="l" hint-placeholder-count="3"><tr><td style="padding: 11px 16px; border-bottom: 1px solid #2e4f59; border-color: #3c6d77">{{ l.b }} <span style="color: #b5cfd0">{{ l.bn }}</span></td><td style="padding: 11px 16px; border-bottom: 1px solid #2e4f59; border-color: #3c6d77">{{ l.a }} <span style="color: #b5cfd0">{{ l.an }}</span></td></tr></sc-for></tbody></table>
+</div>
+<p style="margin: 18px 0 0; font: 400 26px/28px 'Jersey 10', system-ui, sans-serif; color: #f8e192">{{ count }}</p>
+<p style="margin: 4px 0 0; font-size: 15px; line-height: 24px; color: #cfdedb">No empty columns and no copied books. A third author is just one more row.</p>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 0 4px"><a href="Quest-Problem.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #2c505b; color: #f4f1e0; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #2c505b, 0 4px 0 #17323a, -4px 0 0 #2c505b, 4px 0 0 #2c505b">Back to the problem</a><a href="Quest-Lesson.dc.html" style="display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; background: #f8e192; color: #1b2a2e; font: 400 24px/24px 'Jersey 10', system-ui, sans-serif; box-shadow: 0 -4px 0 #f8e192, 0 4px 0 #c79f4c, -4px 0 0 #f8e192, 4px 0 0 #f8e192">See a full example</a></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: { '1-1': true, '1-2': true, '2-1': true } }; }
+  renderVals() {
+    const on = this.state.on, books = [[1, 'The Talisman'], [2, 'Misery'], [3, 'Ghost Story']], authors = [[1, 'Stephen King'], [2, 'Peter Straub']];
+    const cells = [], links = [];
+    books.forEach(([b, bn]) => {
+      cells.push({ name: bn });
+      authors.forEach(([a, an]) => {
+        const k = b + '-' + a, v = !!on[k];
+        cells.push({ cell: true, on: v, label: bn + ', ' + an, bg: v ? '#2b6170' : '#1b343d', line: v ? '#a8dadc' : '#3f6670', flip: () => this.setState({ on: { ...on, [k]: !v } }) });
+        if (v) links.push({ b, bn, a, an });
+      });
+    });
+    return { cells, links, count: links.length === 1 ? '1 link, 1 row' : links.length + ' links, ' + links.length + ' rows' };
+  }
+}
+</script>
+</body>
+</html>
