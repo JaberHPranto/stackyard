@@ -1,0 +1,31 @@
+title: Who teaches a course?
+brief: A course can have several instructors, and an instructor can teach several courses. The course page shows instructors in an order the course owner chooses.
+operations:
+  - name: add_instructor
+    params: [course_id, instructor_id, position]
+    summary: Links an instructor to a course at a position
+  - name: list_course_instructors
+    params: [course_id]
+    summary: Returns a course's instructors, in order
+  - name: list_instructor_courses
+    params: [instructor_id]
+    summary: Returns everything one instructor teaches
+checks:
+  - { id: chosen-order, title: Two instructors come back in the chosen order }
+  - { id: no-duplicates, title: Adding the same instructor twice is rejected }
+  - { id: unknown-instructor, title: An unknown instructor is rejected }
+  - { id: no-orphans, title: Deleting a course leaves no orphaned links }
+  - { id: uses-index, title: Finding an instructor's courses uses an index }
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - What decides the order of rows when a query doesn't ask for one?
+  - Look at the query that lists The Talisman's authors in the worked example. What does its final line do?
+  - You already store the position. Now sort by it when you read the list.
+card: One row per pair. Use it when both sides can have many.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - You need to store each instructor's **position** somewhere. Where did you put it, and why not on the instructor?
+    - Now the cost. Say this platform only ever allows **one instructor per course**. Would you still build a join table?
+  closing: "Here's how I weigh it: one column is simpler and saves a join. The join table is worth it once a second instructor is likely, because changing later means moving live data."
+  next: Next, you'll stop students from enrolling in the same course twice.

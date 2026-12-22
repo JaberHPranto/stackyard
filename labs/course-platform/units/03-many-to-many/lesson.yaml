@@ -1,0 +1,157 @@
+# Text can use `code` and **bold**.
+problem:
+  title: The Talisman has two authors
+  body: Each book has one `author_id`. That worked until today. Stephen King wrote this one with Peter Straub.
+  table:
+    name: book
+    columns: [id, title, author_id]
+    rows:
+      - ["1", The Talisman, "1"]
+      - ["2", Misery, "1"]
+  question: How would you add Peter Straub?
+  prompt:
+    headline: Pick one and see what happens
+    body: Each fix looks fine at first. Try all three.
+  fixes:
+    - label: Add an author_id_2 column
+      columns: [id, title, author_id, { value: author_id_2, wrong: true }]
+      rows:
+        - ["1", The Talisman, "1", { value: "2", wrong: true }]
+        - ["2", Misery, "1", { value: "NULL", wrong: true }]
+      headline: It works until the third author
+      breaks:
+        - A book with three authors needs another column, and most rows stay empty.
+        - To find every book by one author, you now have to check every author column.
+    - label: Put both ids in one column
+      columns: [id, title, { value: author_ids, wrong: true }]
+      rows:
+        - ["1", The Talisman, { value: "1,2", wrong: true }]
+        - ["2", Misery, "1"]
+      headline: Postgres can't protect you
+      breaks:
+        - The column is now text, so nothing checks that author 2 exists.
+        - Finding one author's books means searching inside text. A search for author 1 can also match author 12.
+    - label: Copy the book for each author
+      columns: [id, title, author_id]
+      rows:
+        - ["1", The Talisman, "1"]
+        - ["2", Misery, "1"]
+        - [{ value: "3", wrong: true }, { value: The Talisman, wrong: true }, { value: "2", wrong: true }]
+      headline: Now there are two Talismans
+      breaks:
+        - Fix a typo in one title and the other stays wrong.
+        - Count your books and you get three. The library owns two.
+
+concept:
+  title: Make each link a row
+  body: A book can have many authors, and an author can write many books. No single column can hold that. So give the links a table of their own, called a **join table**.
+  question: Who wrote what?
+  help: Pick a square to link a book and an author. Watch the table.
+  left: { column: book_id, items: [The Talisman, Misery, Ghost Story] }
+  right: { column: author_id, items: [Stephen King, Peter Straub] }
+  joinTable: book_author
+  linked: [[1, 1], [1, 2], [2, 1]]
+  takeaway: No empty columns and no copied books. A third author is just one more row.
+
+example:
+  title: One book, two authors
+  body: One `author_id` column can't hold two people. So the link gets its own table, with a row for every book and author pair.
+  tables:
+    - name: book
+      columns: [id, title]
+      rows: [["1", The Talisman], ["2", Misery]]
+    - name: book_author
+      highlight: true
+      columns: [book_id, author_id, position]
+      rows: [["1", "1", "1"], ["1", "2", "2"], ["2", "1", "1"]]
+    - name: author
+      columns: [id, name]
+      rows: [["1", Stephen King], ["2", Peter Straub]]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: Deleting a book removes its links
+      body: "`CASCADE` cleans up the pairs. Without it you would have to delete them first, every time."
+      line: ON DELETE CASCADE
+    - title: An author with books can't be deleted
+      body: "`RESTRICT` stops the delete. Losing an author who still has books is almost always a mistake."
+      line: ON DELETE RESTRICT
+    - title: Author order lives on the pair
+      body: The same person can be first on one book and second on another, so neither table can hold it.
+      line: position  smallint
+    - title: The same pair can't exist twice
+      body: Both columns together are the primary key, so Postgres rejects a duplicate for you.
+      line: PRIMARY KEY (book_id, author_id)
+    - title: Finding an author's books needs its own index
+      body: The primary key is sorted by `book_id` first. That doesn't help when you start from an author.
+      line: CREATE INDEX
+  seed: |
+    INSERT INTO book (title) VALUES ('The Talisman'), ('Misery');
+    INSERT INTO author (name) VALUES ('Stephen King'), ('Peter Straub');
+    INSERT INTO book_author (book_id, author_id, position) VALUES (1, 1, 1), (1, 2, 2), (2, 1, 1);
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: List The Talisman's authors
+      sql: |
+        SELECT a.name
+        FROM book_author ba
+        JOIN author a ON a.id = ba.author_id
+        WHERE ba.book_id = 1
+        ORDER BY ba.position;
+      accepted: The join follows each link to a name, and `position` puts them in order.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Add Peter Straub twice
+      sql: INSERT INTO book_author (book_id, author_id, position) VALUES (1, 2, 3);
+      followUp: SELECT * FROM book_author WHERE book_id = 1 AND author_id = 2;
+      accepted: The pair is in there twice. Nothing in your tables stops it any more.
+      rejected: The composite primary key caught it. You wrote no extra code for this.
+    - label: Add an author who doesn't exist
+      sql: INSERT INTO book_author (book_id, author_id, position) VALUES (1, 99, 3);
+      followUp: SELECT * FROM book_author WHERE author_id = 99;
+      accepted: You now have a link to nobody. Without `REFERENCES`, Postgres doesn't look.
+      rejected: "`REFERENCES` checks that author 99 is real before the row is saved."
+    - label: Delete The Talisman
+      sql: DELETE FROM book WHERE id = 1;
+      followUp: SELECT * FROM book_author;
+      accepted: The book is gone. With `CASCADE`, its links go too, so no row here should still say book 1.
+      rejected: Links still point at this book, so Postgres refuses. `CASCADE` would remove them for you.
+
+warmUp:
+  reference: |
+    CREATE TABLE book_author (
+      book_id   bigint   NOT NULL,
+      author_id bigint   NOT NULL,
+      position  smallint NOT NULL,
+      PRIMARY KEY (book_id, author_id)
+    );
+
+    CREATE INDEX book_author_author_idx
+      ON book_author (author_id);
+  questions:
+    - prompt: You insert the same book and author pair twice. What happens?
+      options:
+        - label: Both rows are saved
+          why: That would be true without a primary key. Look at which columns it covers.
+        - label: Postgres rejects the second one
+          why: The primary key covers both columns together, so each pair can exist only once.
+          correct: true
+        - label: The second replaces the first
+          why: A plain `INSERT` never overwrites a row. You would have to ask for that.
+    - prompt: Peter Straub wrote the foreword for one book. Where does that fact go?
+      options:
+        - label: On author
+          why: Then it would be true for every book he wrote.
+        - label: On book
+          why: Then you couldn't tell which of the book's authors wrote it.
+        - label: On book_author
+          why: It is only true for that one pair, so it belongs on the row that holds the pair.
+          correct: true
+    - prompt: You drop the index on author_id. Which query slows down?
+      options:
+        - label: Find every book by one author
+          why: The primary key is sorted by `book_id` first, so it can't jump straight to an author.
+          correct: true
+        - label: List one book's authors
+          why: The primary key starts with `book_id`, so it still finds these quickly.
+        - label: Both, equally
+          why: One of them can still use the primary key. Which column does it start with?

@@ -170,6 +170,7 @@ Lab Postgres · Holds the submitted schema · and the seeded data\
 Load generator · pgbench for database labs, · k6 for HTTP labs later\
 Later services · Redis and Kafka, only in · labs that need them
 
+- **Worked examples run in the browser.** They use PGlite, a build of Postgres for the browser, so they need no sandbox and work offline. Task submissions always go to the worker.
 - **Queue in Postgres.** The worker claims runs with `FOR UPDATE SKIP LOCKED`. This avoids another service, and it’s a pattern worth learning by hand.
 - **Safe retries.** A run that dies halfway can be claimed again. Results are stored once per run and check.
 - **Live progress.** The API streams run events to the page with server-sent events.
@@ -183,7 +184,7 @@ labs/course-platform/
   lab.yaml              brief, requirements, unit order
   units/
     03-many-to-many/
-      lesson.mdx        problem, concept, worked example, warm-up
+      lesson.yaml       problem, concept, worked example, warm-up
       example.sql       runnable worked example
       task.yaml         instructions and required operations
       checks.py         hidden until the unit is finished

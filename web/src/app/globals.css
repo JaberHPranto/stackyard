@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --font-pixel: "Jersey 10", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-night: #12242b;
+  --color-ink: #0d1b21;
+  --color-panel: #1b343d;
+  --color-raised: #2c505b;
+  --color-raised-shade: #17323a;
+  --color-line: #4a7681;
+  --color-sea: #19434f;
+
+  --color-chalk: #f4f1e0;
+  --color-soft: #cfdedb;
+  --color-muted: #a9c0c0;
+  --color-coal: #1b2a2e;
+
+  --color-learn: #a8dadc;
+  --color-task: #f8e192;
+  --color-task-shade: #c79f4c;
+  --color-pass: #88cca6;
+  --color-pass-shade: #4f8f6e;
+  --color-boss: #f28b82;
+  --color-boss-shade: #b0524f;
+  --color-fail: #472c33;
+  --color-fail-text: #ffb3a8;
+}
+
+@layer base {
+  body {
+    background: var(--color-night);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 4px solid #fff6d2;
+    outline-offset: 6px;
+  }
+}
+
+/* Square-cornered pixel border. Set the colour with [--frame:...]. */
+@utility pixel-frame {
+  box-shadow:
+    0 -4px 0 var(--frame),
+    0 4px 0 var(--frame),
+    -4px 0 0 var(--frame),
+    4px 0 0 var(--frame);
+}
+
+/* The same shape with a darker lower edge, for things you can press. */
+@utility pixel-key {
+  box-shadow:
+    0 -4px 0 var(--frame),
+    0 4px 0 var(--shade),
+    -4px 0 0 var(--frame),
+    4px 0 0 var(--frame);
+}

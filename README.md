@@ -4,12 +4,28 @@ A personal, local-first platform for learning backend, database and system desig
 
 ![The map: ten units on a pixel art island](docs/screens/0-map.png)
 
-**Status:** design stage. This repository holds the requirements, the screen designs and the art. There is no application code yet.
+**Status:** early build. The map and all of unit 3 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
+
+## Run the web app
+
+Needs Node 22 and pnpm.
+
+```sh
+cd web
+pnpm install
+pnpm dev          # http://127.0.0.1:3000
+```
+
+Before committing, run `pnpm lint`, `pnpm typecheck` and `pnpm test`.
+
+Progress is saved in the browser for now. Lessons and tasks are read from `labs/`, so changing one needs no change to the app. The app checks their format and names the file and field that is wrong.
 
 ## What's here
 
 | Path | Contents |
 | --- | --- |
+| [`web/`](web) | Next.js app |
+| [`labs/`](labs) | Lessons and tasks, one folder per unit |
 | [`docs/SRS.md`](docs/SRS.md) | Requirements, architecture, lab format, curriculum and build order |
 | [`docs/screens/`](docs/screens) | A screenshot of each main screen |
 | [`design/screens/`](design/screens) | Source of every screen, plus `canvas.json` with the layout |
@@ -35,4 +51,4 @@ Images are written to `design/art/out/`, which git ignores. Some names differ fr
 
 ## Next
 
-The runner: a command that starts Postgres in Docker, applies a schema and runs the checks for unit 3. See the build order in the SRS.
+The runner: a command that starts Postgres in Docker, applies a schema and runs the checks for unit 3. The task page talks to it through one type, `Runner` in `web/src/features/task/runner.ts`. See the build order in the SRS.

@@ -1,0 +1,48 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+import { runTry } from "@/features/lesson/example-db";
+import { labSchema, lessonSchema, taskSchema } from "./schema";
+
+const LAB = path.join(import.meta.dirname, "../../../../labs/course-platform");
+const read = (file: string) => readFileSync(path.join(LAB, file), "utf8");
+const lab = labSchema.parse(parse(read("lab.yaml")));
+
+describe("lab content", () => {
+  it("lists every unit folder in lab.yaml", () => {
+    const slugs = lab.units.map((unit) => unit.slug);
+    expect(slugs).toEqual(
+      expect.arrayContaining(readdirSync(path.join(LAB, "units"))),
+    );
+  });
+
+  const written = lab.units.filter((unit) =>
+    existsSync(path.join(LAB, "units", unit.slug)),
+  );
+  describe.each(written)("$slug", ({ slug }) => {
+    const lesson = lessonSchema.parse(parse(read(`units/${slug}/lesson.yaml`)));
+    const sql = read(`units/${slug}/example.sql`);
+
+    it("has a valid task", () => {
+      expect(() =>
+        taskSchema.parse(parse(read(`units/${slug}/task.yaml`))),
+      ).not.toThrow();
+    });
+
+    it("explains lines that exist in the example", () => {
+      for (const reason of lesson.example.reasons)
+        expect(sql).toContain(reason.line);
+    });
+
+    it("has an example that accepts its own sample rows", async () => {
+      for (const attempt of lesson.example.tries) {
+        const result = await runTry(
+          { schema: sql, seed: lesson.example.seed },
+          attempt,
+        );
+        expect(result.status, attempt.label).not.toBe("setup_failed");
+      }
+    });
+  });
+});
