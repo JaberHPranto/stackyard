@@ -24,7 +24,7 @@ export type WorkerMessage =
   | { type: "result"; result: RunResult }
   | { type: "crashed"; message: string };
 
-const SQL_LIMIT_MS = 20_000;
+export const SQL_LIMIT_MS = 20_000;
 
 let worker: Worker | undefined;
 

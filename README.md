@@ -58,6 +58,22 @@ Pick a unit on the map, or choose **List** at the top to see the whole course in
 
 Each unit has three stars: one for passing the checks, one for passing without hints, and one for explaining a choice.
 
+### Work in your IDE
+
+You can write the SQL in your own editor and run the same checks from a terminal:
+
+```sh
+cd web
+pnpm install         # once
+pnpm judge 1         # the first time, creates work/01-entities with the starter files
+pnpm judge 1 --watch # checks again each time you save
+```
+
+- **In VS Code,** open `stackyard` as the folder and one of your `.sql` files, then press `Ctrl+Shift+B`. It checks the unit that file belongs to.
+- **In Claude Code,** start it in the `stackyard` folder and type `/judge 1`. It runs the checks, then reviews your design and coaches you. `/judge 1 hint` gives the next hint, and `/judge 1 answer` explains the answer.
+- **Stars are only earned in the app.** When a unit passes, paste both files into its Task stage and run the checks there.
+- **Your files are in `work/`,** and git doesn't ignore them. Commit them to move between computers, but remember that this repository is public.
+
 ### What doesn't work yet
 
 - **Chip doesn't reply in Reflect until you [connect him](#connect-chip).**

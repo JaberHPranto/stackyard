@@ -16,6 +16,7 @@ import { BossBattle } from "./boss-battle";
 import { ChecksPanel, type RunState } from "./checks-panel";
 import { HintPanel } from "./hint-panel";
 import { runChecks } from "./runner";
+import { starterFor } from "./starter";
 
 type Props = {
   unit: string;
@@ -26,20 +27,6 @@ type Props = {
 };
 
 const FILES = ["schema", "operations"] as const satisfies Array<keyof Draft>;
-
-function starterFor(task: Task): Draft {
-  return {
-    schema: task.starter.schema ?? "-- Create the tables this task needs.\n",
-    operations:
-      task.starter.operations ??
-      task.operations
-        .map(
-          ({ name, params }) =>
-            `-- ${name}\n-- uses ${params.map((p) => `:${p}`).join(", ")}\n`,
-        )
-        .join("\n\n"),
-  };
-}
 
 export function TaskStage({ unit, task, card, lookUp }: Props) {
   const ready = useProgressReady();
