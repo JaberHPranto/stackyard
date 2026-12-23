@@ -1,0 +1,86 @@
+# Learning path
+
+What you learn, in what order, and where each unit's facts come from.
+
+## Where the content comes from
+
+| Part | Source |
+| --- | --- |
+| The order of units | Chosen for this project. Each unit needs only what came before it |
+| Facts about Postgres | The official PostgreSQL documentation, named in each unit |
+| Stories, examples, questions and tasks | Written by AI for this project, and not copied from anywhere |
+| Results shown in lessons | Run against Postgres by the tests |
+| Design advice | Judgement. It can't be tested, so units say when a different choice is better |
+
+A unit is **Ready** when it's in the app and its sources have been read. **Planned** units list the pages they will be written from.
+
+## Lab 1: course platform database
+
+Do these in order.
+
+### Part 1: model the data
+
+| Unit | You can... | Needs | Based on | Status |
+| --- | --- | --- | --- | --- |
+| 1. Entities and attributes | decide what gets a table and what gets a column | – | Docs [5.1](https://www.postgresql.org/docs/current/ddl-basics.html), [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html), [8.1](https://www.postgresql.org/docs/current/datatype-numeric.html) | Ready |
+| 2. Keys and one-to-many | point one table at another, and keep children in order | 1 | Docs [5.5.4 and 5.5.5](https://www.postgresql.org/docs/current/ddl-constraints.html) | Planned |
+| 3. Many-to-many | link two tables that can each have many of the other | 2 | Docs [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html), [11.3](https://www.postgresql.org/docs/17/indexes-multicolumn.html) | Ready |
+
+### Part 2: keep it correct
+
+| Unit | You can... | Needs | Based on | Status |
+| --- | --- | --- | --- | --- |
+| 4. Constraints on a relationship | make the database refuse a duplicate enrolment | 3 | Docs [5.5.3](https://www.postgresql.org/docs/current/ddl-constraints.html) | Planned |
+| 5. Keeping historical values | stop today's price from changing last year's order | 3 | No docs page covers this. It needs a book or article first | Needs a source |
+| 6. Upserts | insert or update in one safe statement | 4 | Docs [INSERT, ON CONFLICT](https://www.postgresql.org/docs/current/sql-insert.html) | Planned |
+| 7. Joins and aggregates | answer a question that spans several tables | 3 | Docs [2.6](https://www.postgresql.org/docs/current/tutorial-join.html), [2.7](https://www.postgresql.org/docs/current/tutorial-agg.html) | Planned |
+
+### Part 3: make it fast
+
+| Unit | You can... | Needs | Based on | Status |
+| --- | --- | --- | --- | --- |
+| 8. Indexes and query plans | read a plan, find the slow step and fix it | 7 | Docs [14.1](https://www.postgresql.org/docs/current/using-explain.html), and [Use The Index, Luke](https://use-the-index-luke.com/) | Planned |
+| 9. Write load and batching | handle more writes, and say what you risk | 6, 8 | Docs [14.4](https://www.postgresql.org/docs/current/populate.html), [28.4](https://www.postgresql.org/docs/current/wal-async-commit.html) | Planned |
+
+### Part 4: on your own
+
+| Unit | You can... | Needs | Based on | Status |
+| --- | --- | --- | --- | --- |
+| 10. Review | design a database from a blank page | 1 to 9 | Units 1 to 9 | Planned |
+
+### Lectures to go with it
+
+From [CMU 15-445, Fall 2025](https://15445.courses.cs.cmu.edu/fall2025/schedule.html), a university course on how databases work inside. They go further than the units, so watch one after finishing the units beside it.
+
+| After | Lecture |
+| --- | --- |
+| Unit 1 | 1. Relational Model & Algebra |
+| Unit 7 | 2. Modern SQL |
+| Unit 8 | 8 and 9. Indexes & Filters, then 15. Query Planning & Optimization |
+| Unit 9 | 21. Database Logging |
+
+## Runner track: build the backend
+
+This is the second path, for backend practice. It can run alongside lab 1.
+
+| Step | You build | You learn | Status |
+| --- | --- | --- | --- |
+| 1 | `runner/sandbox.py` | Containers, readiness, clean-up | Done |
+| 2 | [`runner/schema.py`](build/02-apply-schema.md) | Translating errors, transactions | Ready |
+| 3 | Named operations | Safe parameters, SQL injection | Planned |
+| 4 | A command that checks a unit | Separating tests from what they test | Planned |
+| 5 | The API and queue | Jobs, `SKIP LOCKED`, workers that crash | Planned |
+
+After step 5, **Run checks** in the app gives real results.
+
+## After lab 1
+
+| Lab | Main lessons |
+| --- | --- |
+| 2. URL shortener | Caching, generating ids, read-heavy load |
+| 3. Ticket booking | Transactions, locking, race conditions |
+| 4. Payments | Idempotency, retries, the outbox pattern |
+| 5. Chat | WebSockets, ordering, delivery |
+| 6. Photo feed | Queues, fan-out, denormalization |
+
+The main book for these is [*Designing Data-Intensive Applications*, 2nd edition](https://www.oreilly.com/library/view/designing-data-intensive/9781098119058/) (2026, paid). Buy it when you start lab 2.
