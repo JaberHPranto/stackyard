@@ -124,7 +124,7 @@ export function ExampleStage({ unit, example, sql }: Props) {
 
         <section
           aria-label="Why it's written this way"
-          className="min-w-0 flex-[1_1_380px] max-sm:flex-[1_1_100%]"
+          className="min-w-0 flex-[1_1_380px] max-sm:flex-[1_1_100%] lg:sticky lg:top-6"
         >
           <PanelTitle>Why it's written this way</PanelTitle>
           <div className="mt-2">

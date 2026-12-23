@@ -1,0 +1,225 @@
+# Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Tell a fact about now from a fact about then"
+  - "Save what was true at the moment something happened"
+  - "Protect old records from later changes"
+
+# What to remember. Shown last.
+recap:
+  - "**Today's price and the price paid are two different facts.** Each gets its own column."
+  - "**Copy the value when the event happens.** After that, nothing should update it."
+  - "**This isn't the same fact stored twice.** The two are allowed to disagree."
+  - "**`INSERT ... SELECT` copies in one step**, so nobody can send the wrong price."
+  - "**`RESTRICT` keeps what history points at.** A sold product can be retired, but not deleted."
+
+problem:
+  title: Last year's receipt changed
+  body: Rina bought a lamp for 20.00 last year. This week the price went up to 25.00. Now her old receipt says 25.00 too, because it looks up the product's price.
+  table:
+    name: receipt
+    columns: [ordered_on, product, price]
+    rows:
+      - ["2025-11-03", Lamp, { value: "25.00", wrong: true }]
+  question: How would you keep her receipt right?
+  prompt:
+    headline: Pick one and see what happens
+    body: The shop still has to change its prices. Try all three.
+  fixes:
+    - label: Add the lamp again at the new price
+      name: product
+      columns: [id, name, price]
+      rows:
+        - ["1", { value: Lamp, wrong: true }, "20.00"]
+        - ["7", { value: Lamp, wrong: true }, "25.00"]
+      headline: Now the shop sells two lamps
+      breaks:
+        - Every price change makes another product. How many lamps did you sell this year? You'd have to add them all up.
+        - Reviews, photos and stock are attached to the old one.
+    - label: Save the order's total
+      name: customer_order
+      columns: [id, ordered_on, total]
+      rows:
+        - ["1", "2025-11-03", { value: "65.00", wrong: true }]
+      headline: She returns the lamp
+      breaks:
+        - The order also had a chair. How much of the 65.00 do you give back?
+        - The total is right, but the parts are lost.
+    - label: Keep every price with its dates
+      name: product_price
+      columns: [product, from, until, price]
+      rows:
+        - [Lamp, "2025-01-01", "2026-12-20", "20.00"]
+        - [Lamp, "2026-12-20", "NULL", "25.00"]
+      headline: Right price, but not always hers
+      breaks:
+        - It tells you what the lamp cost that day. It misses that Rina had a coupon.
+        - This is a good way to study prices. A receipt needs what she actually paid.
+
+concept:
+  kind: sort-facts
+  title: Some facts belong to a moment
+  body: A product's price is true **now**, and it changes. The price Rina paid is true **for that sale**, forever. They start out equal, but they're two different facts.
+  question: Where does each fact live?
+  help: Pick a table for each fact. Wrong picks tell you why.
+  tables: [product, order_item]
+  facts:
+    - label: Today's price
+      column: price
+      belongsTo: product
+      answers:
+        product: It describes the product as it is now, so it's stored once and changed once.
+        order_item: Then raising a price would mean editing every old order.
+    - label: Price she paid
+      column: unit_price
+      belongsTo: order_item
+      answers:
+        product: The product has one price. Different people paid different ones.
+        order_item: Right. It's copied when she buys, and never changes after that.
+    - label: How many she bought
+      column: quantity
+      belongsTo: order_item
+      answers:
+        product: The product doesn't know about her order.
+        order_item: It's a fact about this sale.
+    - label: How many are in stock
+      column: stock
+      belongsTo: product
+      answers:
+        product: It describes the shop right now, and changes all the time.
+        order_item: Her order doesn't change when a delivery arrives.
+  takeaway: In unit 1 you stored each fact once. That still holds. `price` and `unit_price` can disagree, and both be right.
+
+example:
+  title: Receipts that stay put
+  body: Each line of an order keeps the price from the moment of sale. The product's price is free to change.
+  tables:
+    - name: product
+      columns: [id, name, price]
+      rows: [["1", Lamp, "20.00"], ["2", Chair, "45.00"]]
+    - name: order_item
+      highlight: true
+      columns: [order_id, product_id, quantity, unit_price]
+      rows: [["1", "1", "2", "20.00"], ["1", "2", "1", "45.00"]]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: The sale keeps its own price
+      body: Nothing connects `unit_price` to `product.price` after the sale. That's the point.
+      line: unit_price numeric
+    - title: It still points at the product
+      body: You copy only what must not change. For everything else, such as photos and reviews, `product_id` leads to the product as it is today.
+      line: product_id bigint
+    - title: Sold products can't be deleted
+      body: "`RESTRICT` refuses to delete a product that appears in an order. To stop selling it, mark it as retired."
+      line: ON DELETE RESTRICT
+    - title: Items go when their order goes
+      body: A line on an order means nothing without the order, so `CASCADE` fits here.
+      line: ON DELETE CASCADE
+    - title: The total isn't stored
+      body: "`quantity` and `unit_price` never change after the sale, so the total can always be worked out from them."
+      line: quantity   smallint
+  seed: |
+    INSERT INTO product (name, price) VALUES ('Lamp', 20.00), ('Chair', 45.00);
+    INSERT INTO customer_order (customer, ordered_on) VALUES
+      ('Rina', '2025-11-03'), ('Karim', '2026-12-01');
+    INSERT INTO order_item (order_id, product_id, quantity, unit_price) VALUES
+      (1, 1, 2, 20.00), (1, 2, 1, 45.00);
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Raise the lamp's price
+      sql: UPDATE product SET price = 25.00 WHERE id = 1;
+      followUp: |
+        SELECT p.name, p.price AS price_now, i.unit_price AS price_paid
+        FROM order_item i
+        JOIN product p ON p.id = i.product_id
+        WHERE i.order_id = 1
+        ORDER BY p.id;
+      outcome: accepted
+      accepted: The lamp costs 25.00 now, and Rina still paid 20.00. Both are true.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Sell Karim a lamp
+      sql: |
+        INSERT INTO order_item (order_id, product_id, quantity, unit_price)
+        SELECT 2, id, 1, price
+        FROM product
+        WHERE id = 1;
+      followUp: SELECT * FROM order_item WHERE order_id = 2;
+      outcome: accepted
+      accepted: The insert reads today's price and saves it in one step. Nobody had to send the price, so nobody could send a wrong one.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Work out Rina's receipt
+      sql: |
+        SELECT p.name, i.quantity, i.unit_price,
+          i.quantity * i.unit_price AS line_total
+        FROM order_item i
+        JOIN product p ON p.id = i.product_id
+        WHERE i.order_id = 1
+        ORDER BY p.id;
+      outcome: accepted
+      accepted: Nothing here reads the product's price. Only its name comes from `product`.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Delete the lamp
+      sql: DELETE FROM product WHERE id = 1;
+      followUp: SELECT * FROM order_item;
+      outcome: rejected
+      accepted: The lamp is gone. If its order lines went too, Rina's receipt just lost an item.
+      rejected: An order still points at the lamp, so `RESTRICT` refused.
+
+warmUp:
+  reference: |
+    CREATE TABLE order_item (
+      order_id   bigint NOT NULL
+                 REFERENCES customer_order (id),
+      product_id bigint NOT NULL
+                 REFERENCES product (id),
+      quantity   smallint NOT NULL,
+      unit_price numeric(10, 2) NOT NULL,
+      PRIMARY KEY (order_id, product_id)
+    );
+  questions:
+    - prompt: The shop raises the chair's price. Which rows need to change?
+      options:
+        - label: The product, and every order with a chair
+          why: Those people already paid. Their price is history.
+        - label: Only the orders that haven't shipped
+          why: The price was agreed when they ordered, not when it ships.
+        - label: Only the product
+          why: That's the only place that says what a chair costs now.
+          correct: true
+    - prompt: A customer moves house. Where should last month's order say it was delivered?
+      options:
+        - label: The old address
+          why: That's where it went. The order needs its own copy, just like the price.
+          correct: true
+        - label: The new address
+          why: The parcel didn't go there. What would you tell the courier if it got lost?
+        - label: Both, joined together
+          why: The order had one destination. Which one is a fact about that order?
+    - prompt: Your app sends the price along with each order. What could go wrong?
+      options:
+        - label: Nothing, the app knows the price
+          why: Anyone can edit what a browser sends. What if it says 0.01?
+        - label: Someone could change the price they send
+          why: Read it from `product` inside the insert, and there's nothing to tamper with.
+          correct: true
+        - label: The order would save too slowly
+          why: One more number costs almost nothing. Think about who controls it.
+
+sources:
+  basedOn:
+    - title: "Shopify docs: Line items table"
+      url: https://shopify.dev/docs/apps/data-warehouse/reference/schema/line_items
+      note: A real shop system that keeps product details as they were when ordered.
+    - title: "Applying UML and Patterns, 27.3: Time Intervals and Product Prices"
+      url: https://www.oreilly.com/library/view/applying-uml-and/0130925691/0130925691_ch27lev1sec4.html
+      note: Craig Larman on telling the price at the sale from the current price. The full chapter is paid.
+    - title: "Oracle Academy: Modeling Change, Price (PDF)"
+      url: https://www.cs.utahtech.edu/it/4310/Design/Historical-3.pdf
+      note: The other approach, a table of prices with dates.
+  goDeeper:
+    read:
+      title: Modeling Change, Price, from Oracle Academy
+      url: https://www.cs.utahtech.edu/it/4310/Design/Historical-3.pdf
+      note: Short slides on when a full price history is worth keeping. Compare it with what you built.

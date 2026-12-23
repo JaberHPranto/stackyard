@@ -1,3 +1,4 @@
+import { RichText } from "@/components/rich-text";
 import type { Lesson } from "@/features/lab/schema";
 
 export function Goals({ goals }: { goals: Lesson["goals"] }) {
@@ -15,7 +16,9 @@ export function Goals({ goals }: { goals: Lesson["goals"] }) {
             <span className="font-pixel text-2xl text-pass" aria-hidden="true">
               {index + 1}
             </span>
-            {goal}
+            <span>
+              <RichText text={goal} />
+            </span>
           </li>
         ))}
       </ol>

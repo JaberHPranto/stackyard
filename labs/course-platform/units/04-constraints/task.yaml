@@ -1,0 +1,79 @@
+title: One enrolment at a time
+brief: "The owner says: \"Students enrol in a course and set a goal of 1 to 52 weeks. Some double-click, and end up enrolled twice. They can also leave and come back later. When they do, keep the old enrolment, because we want to see their history.\""
+operations:
+  - name: add_student
+    params: [name]
+    summary: Saves a new student. Done for you
+  - name: add_course
+    params: [title]
+    summary: Saves a new course. Done for you
+  - name: enrol
+    params: [student_id, course_id, goal_weeks]
+    summary: Starts an enrolment
+  - name: leave_course
+    params: [student_id, course_id]
+    summary: Ends the student's active enrolment, and keeps it
+  - name: list_active_courses
+    params: [student_id]
+    summary: Returns course_id and goal_weeks for active enrolments
+  - name: enrolment_history
+    params: [student_id, course_id]
+    summary: Returns id and goal_weeks for every enrolment, oldest first
+starter:
+  schema: |
+    CREATE TABLE student (
+      id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL
+    );
+
+    CREATE TABLE course (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    -- Now add enrolments, and the rules that protect them.
+  operations: |
+    -- add_student
+    INSERT INTO student (name) VALUES (:name);
+
+    -- add_course
+    INSERT INTO course (title) VALUES (:title);
+
+    -- enrol
+    -- uses :student_id, :course_id, :goal_weeks
+
+
+    -- leave_course
+    -- uses :student_id, :course_id
+
+
+    -- list_active_courses
+    -- uses :student_id
+
+
+    -- enrolment_history
+    -- uses :student_id, :course_id
+checks:
+  - { id: no-double, title: Enrolling twice in the same course is rejected }
+  - { id: come-back, title: A student can leave and enrol again }
+  - { id: history, title: Coming back keeps the old enrolment }
+  - { id: other-course, title: Leaving one course doesn't touch another }
+  - { id: goal-range, title: A goal of 0 or 53 weeks is rejected }
+sampleFailure:
+  check: come-back
+  tried: Enrolled Nadia, had her leave, then enrolled her again
+  expected: She is enrolled
+  got: "ERROR: duplicate key value violates unique constraint"
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - Is the rule "one enrolment per course", or something narrower?
+  - Look at how the example tells a cancelled registration from an active one. Which two places use that column?
+  - Give each enrolment its own id and a time it ended. Make the student and course pair unique only while that time is empty, and limit the goal with a CHECK.
+card: A rule the database enforces on every write, whoever makes it.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - Leaving could simply delete the enrolment. You were asked to keep it. What does keeping it cost you in every other query?
+    - Now a new rule arrives, that nobody can enrol in more than five courses at once. Could a unique index or a `CHECK` do that?
+  closing: "Here's how I weigh it: keeping old rows means every query must remember to skip them, and forgetting once is a bug. It's worth it when the history matters. The five-course rule needs to count other rows, and neither tool can do that. It needs a transaction with a lock, which comes in the ticket booking lab."
+  next: Next, a price goes up, and last year's receipts must not notice.

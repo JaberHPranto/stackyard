@@ -18,6 +18,10 @@ const SIZES = {
   table: [16, 16],
   key: [16, 16],
   link: [16, 16],
+  shield: [16, 16],
+  receipt: [16, 16],
+  arrows: [16, 16],
+  bars: [16, 16],
 } as const;
 
 type Props = {

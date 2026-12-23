@@ -32,21 +32,25 @@ units:
     region: Constraint Keep
     outcome: Make the database refuse a duplicate enrolment
     summary: Learn from event registrations, then stop students enrolling twice.
+    card: { name: Constraint, art: shield }
   - slug: 05-historical-values
     title: Keeping historical values
     region: Constraint Keep
     outcome: Stop today's price from changing last year's order
     summary: Learn from shop orders, then keep the price a student paid.
+    card: { name: Snapshot, art: receipt }
   - slug: 06-upserts
     title: Upserts
     region: Constraint Keep
     outcome: Insert or update in one safe statement
     summary: Learn from a podcast player, then let students resume a lesson.
+    card: { name: Upsert, art: arrows }
   - slug: 07-joins-and-aggregates
     title: Joins and aggregates
     region: Constraint Keep
     outcome: Answer a question that spans several tables
     summary: Learn from a reading challenge, then show percent complete.
+    card: { name: Left join, art: bars }
   - slug: 08-indexes
     title: Indexes and query plans
     region: Load Peaks
