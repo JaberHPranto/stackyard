@@ -6,19 +6,85 @@ A personal, local-first platform for learning backend, database and system desig
 
 **Status:** early build. The map and all of unit 3 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
 
-## Run the web app
+## Get started
 
-Needs Node 22 and pnpm.
+You need [Node.js](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io/installation). You don't need Docker or Postgres yet.
 
 ```sh
-cd web
+git clone https://github.com/JaberHPranto/stackyard.git
+cd stackyard/web
 pnpm install
-pnpm dev          # http://127.0.0.1:3000
+pnpm dev
 ```
 
-Before committing, run `pnpm lint`, `pnpm typecheck` and `pnpm test`.
+Open <http://127.0.0.1:3000>. Press Ctrl+C in the terminal to stop.
 
-Progress is saved in the browser for now. Lessons and tasks are read from `labs/`, so changing one needs no change to the app. The app checks their format and names the file and field that is wrong.
+To get the latest version later, run `git pull`, then `pnpm install` again in `web/`.
+
+## Use it
+
+Pick a unit on the map. Unit 3, Many-to-many, is the only one written so far. It has six stages, and you can move between them in any order from the bar at the top:
+
+| Stage | What you do |
+| --- | --- |
+| Problem | Try the obvious fixes and see how each one breaks |
+| Concept | Link books and authors, and watch the table change |
+| Example | Edit working SQL, run it, and try to break it |
+| Warm-up | Answer three questions, with an explanation for each answer |
+| Task | Write your own tables and queries for a new problem |
+| Reflect | Explain one of your choices to Chip |
+
+- **The example runs real Postgres** inside the browser. The first run takes a few seconds to start. Reset brings back the original SQL.
+- **Chip's hints** on the task page go from a question, to a pointer, to the approach. Opening one before you pass costs the no-hints star.
+- **Avoid opening `labs/.../task.yaml`** before you finish a unit. All its hints are inside.
+
+Each unit has three stars: one for passing the checks, one for passing without hints, and one for explaining a choice.
+
+### What doesn't work yet
+
+- **Run checks shows sample results.** Your SQL is saved but not run, so only the explaining star can be earned.
+- **Chip's replies in Reflect are scripted.** They don't depend on what you write.
+- **The other nine units** appear on the map but have no lessons.
+
+### Your progress
+
+Progress and SQL drafts are saved in the browser you use. They don't move between computers or browsers, and clearing site data deletes them. Always use the same address, because the browser treats `localhost:3000`, `127.0.0.1:3000` and `127.0.0.1:3001` as different sites.
+
+To start again, run this in the browser console, then reload:
+
+```js
+localStorage.removeItem("stackyard-progress")
+```
+
+### If something goes wrong
+
+| Problem | Fix |
+| --- | --- |
+| Port 3000 is in use | `pnpm dev -p 3001`, then open that port. Progress there is separate |
+| "Postgres didn't start in this browser" | Reload the page and run it again |
+| A page fails with "is not valid" | A file in `labs/` has a mistake. The message names the file and field |
+
+## Add or change a unit
+
+Units are plain files, so you don't need to touch the app:
+
+1. Find the unit's `slug` in `labs/course-platform/lab.yaml`, such as `01-entities`.
+2. Create `labs/course-platform/units/<slug>/` with `lesson.yaml`, `example.sql` and `task.yaml`. Use `03-many-to-many` as the model.
+3. Run `pnpm test` in `web/`. It checks the format and runs the example against Postgres.
+
+The unit opens on the map as soon as its folder exists.
+
+## Work on the app
+
+Run these in `web/`:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts the app and reloads as you edit |
+| `pnpm test` | Runs the tests, including the lesson content |
+| `pnpm typecheck` | Checks the types |
+| `pnpm lint` | Checks style. `pnpm format` fixes what it can |
+| `pnpm build`, then `pnpm start` | Runs the faster production version |
 
 ## What's here
 
