@@ -68,8 +68,8 @@ This is the second path, for backend practice. It can run alongside lab 1.
 | Step | You build | You learn | Status |
 | --- | --- | --- | --- |
 | 1 | `runner/sandbox.py` | Containers, readiness, clean-up | Done |
-| 2 | [`runner/schema.py`](build/02-apply-schema.md) | Translating errors, transactions | Ready |
-| 3 | Named operations | Safe parameters, SQL injection | Planned |
+| 2 | [`runner/schema.py`](build/02-apply-schema.md) | Translating errors, transactions | Done |
+| 3 | [`runner/operations.py`](build/03-named-operations.md) | Safe parameters, SQL injection | Ready |
 | 4 | A command that checks a unit | Separating tests from what they test | Planned |
 | 5 | The API and queue | Jobs, `SKIP LOCKED`, workers that crash | Planned |
 

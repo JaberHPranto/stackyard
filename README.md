@@ -134,4 +134,4 @@ Images are written to `design/art/out/`, which git ignores. Some names differ fr
 
 ## Next
 
-The runner. It already starts a throwaway Postgres, and [step 2](docs/build/02-apply-schema.md) applies a schema to it. The later steps are in the [learning path](docs/PATH.md). The task page talks to it through one type, `Runner` in `web/src/features/task/runner.ts`. See the build order in the SRS.
+The runner. It already starts a throwaway Postgres, and [step 2](docs/build/02-apply-schema.md) applies a schema to it. Next is [step 3](docs/build/03-named-operations.md), which runs one operation. The later steps are in the [learning path](docs/PATH.md). The task page talks to it through one type, `Runner` in `web/src/features/task/runner.ts`. See the build order in the SRS.
