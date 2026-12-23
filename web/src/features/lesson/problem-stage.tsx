@@ -11,16 +11,22 @@ import { StageFooter, StageMain } from "@/components/stage-layout";
 import type { Lesson } from "@/features/lab/schema";
 import { stageHref } from "@/features/lab/stages";
 import { cn } from "@/lib/cn";
+import { Goals } from "./goals";
 
-type Props = { unit: string; problem: Lesson["problem"] };
+type Props = {
+  unit: string;
+  goals: Lesson["goals"];
+  problem: Lesson["problem"];
+};
 
-export function ProblemStage({ unit, problem }: Props) {
+export function ProblemStage({ unit, goals, problem }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const fix = picked === null ? undefined : problem.fixes[picked];
   const table = fix ?? problem.table;
 
   return (
     <StageMain>
+      <Goals goals={goals} />
       <div className="flex flex-wrap items-end gap-x-16 gap-y-9">
         <ChipSays pose="worry" className="flex-[1_1_460px]">
           <SpeechTitle>{problem.title}</SpeechTitle>

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { LabHeader } from "@/components/lab-header";
 import { PixelLink } from "@/components/pixel-button";
 import { Sprite } from "@/components/sprite";
 import type { MapUnit } from "@/features/lab/load";
@@ -9,12 +10,15 @@ import type { Lab } from "@/features/lab/schema";
 import { STAGES, stageHref } from "@/features/lab/stages";
 import {
   countStars,
-  STARS_PER_UNIT,
   starsFor,
   type UnitProgress,
 } from "@/features/progress/progress";
 import { Stars } from "@/features/progress/stars";
-import { useProgress, useProgressReady } from "@/features/progress/store";
+import {
+  useAllProgress,
+  useProgress,
+  useProgressReady,
+} from "@/features/progress/store";
 import { cn } from "@/lib/cn";
 import { REGION_SPOTS, UNIT_SPOTS } from "./spots";
 
@@ -22,9 +26,8 @@ type Props = { lab: Omit<Lab, "units"> & { units: MapUnit[] } };
 
 export function MapScreen({ lab }: Props) {
   const ready = useProgressReady();
-  const saved = useProgress((state) => state.units);
   const lastUnit = useProgress((state) => state.lastUnit);
-  const progress = ready ? saved : {};
+  const progress = useAllProgress();
   const [picked, setPicked] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -32,10 +35,6 @@ export function MapScreen({ lab }: Props) {
   const chipAt =
     (ready && open.find((unit) => unit.slug === lastUnit)) || open[0];
   const selected = lab.units.find((unit) => unit.slug === picked) ?? chipAt;
-  const stars = lab.units.reduce(
-    (sum, unit) => sum + countStars(progress[unit.slug]),
-    0,
-  );
 
   // The map is wider than a phone, so start with Chip in view.
   const chipLeft = chipAt && UNIT_SPOTS[chipAt.number - 1]?.left;
@@ -48,19 +47,7 @@ export function MapScreen({ lab }: Props) {
 
   return (
     <div className="min-h-screen bg-sea">
-      <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2.5 bg-ink px-5 py-3.5 sm:px-8">
-        <span className="flex items-center gap-3.5 font-pixel text-4xl text-task">
-          <Sprite name="chip-icon" />
-          Stackyard
-        </span>
-        <h1 className="font-pixel text-[26px] text-soft leading-7">
-          Lab 1: {lab.title}
-        </h1>
-        <span className="flex items-center gap-2.5 font-pixel text-[26px] leading-7">
-          <Sprite name="star" scale={2} />
-          {stars} of {lab.units.length * STARS_PER_UNIT} stars
-        </span>
-      </header>
+      <LabHeader title={lab.title} units={lab.units} view="/" />
 
       <div ref={scroller} className="overflow-x-auto">
         <div className="relative mx-auto aspect-video min-w-[1080px] max-w-[1920px]">
@@ -73,11 +60,11 @@ export function MapScreen({ lab }: Props) {
           />
           {lab.regions.map((region, index) => (
             <span
-              key={region}
+              key={region.name}
               style={position(REGION_SPOTS[index])}
               className="pixel-frame -translate-1/2 absolute whitespace-nowrap bg-[#f3dfae] px-3.5 pt-0.5 pb-1 font-pixel text-[#3a2a22] text-[26px] leading-[25px] [--frame:#8a6d55]"
             >
-              {region}
+              {region.name}
             </span>
           ))}
           {lab.units.map((unit) => (

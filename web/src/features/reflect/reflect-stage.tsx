@@ -6,7 +6,7 @@ import { PixelButton, PixelLink } from "@/components/pixel-button";
 import { RichText } from "@/components/rich-text";
 import { Sprite } from "@/components/sprite";
 import { StageMain } from "@/components/stage-layout";
-import type { Sources, Task } from "@/features/lab/schema";
+import type { Lesson, Sources, Task } from "@/features/lab/schema";
 import { stageHref } from "@/features/lab/stages";
 import { starsFor, type UnitProgress } from "@/features/progress/progress";
 import { Stars } from "@/features/progress/stars";
@@ -16,12 +16,14 @@ import {
   useUnitProgress,
 } from "@/features/progress/store";
 import { GoDeeper } from "./go-deeper";
+import { Recap } from "./recap";
 
 type Props = {
   unit: string;
   unitNumber: number;
   reflection: Task["reflection"];
   sources: Sources;
+  recap: Lesson["recap"];
 };
 
 const QUALITIES = [
@@ -30,7 +32,13 @@ const QUALITIES = [
   ["The limit.", "When would you choose differently?"],
 ];
 
-export function ReflectStage({ unit, unitNumber, reflection, sources }: Props) {
+export function ReflectStage({
+  unit,
+  unitNumber,
+  reflection,
+  sources,
+  recap,
+}: Props) {
   const ready = useProgressReady();
   const progress = useUnitProgress(unit);
   const update = useProgress((state) => state.update);
@@ -124,7 +132,12 @@ export function ReflectStage({ unit, unitNumber, reflection, sources }: Props) {
           )}
         </aside>
       </div>
-      {done && <GoDeeper sources={sources} />}
+      {done && (
+        <>
+          <Recap points={recap} />
+          <GoDeeper sources={sources} />
+        </>
+      )}
     </StageMain>
   );
 }

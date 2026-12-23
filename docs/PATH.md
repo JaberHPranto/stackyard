@@ -42,6 +42,8 @@ Do these in order.
 | 8. Indexes and query plans | read a plan, find the slow step and fix it | 7 | Docs [14.1](https://www.postgresql.org/docs/current/using-explain.html), and [Use The Index, Luke](https://use-the-index-luke.com/) | Planned |
 | 9. Write load and batching | handle more writes, and say what you risk | 6, 8 | Docs [14.4](https://www.postgresql.org/docs/current/populate.html), [28.4](https://www.postgresql.org/docs/current/wal-async-commit.html) | Planned |
 
+**Extra depth for units 8 and 9:** [*The Internals of PostgreSQL*](https://www.interdb.jp/pg/) by Hironobu Suzuki. Chapter 3 covers query processing, and chapter 9 covers write-ahead logging. It's free to read, but all rights are reserved, so units link to it and never copy its text or figures.
+
 ### Part 4: on your own
 
 | Unit | You can... | Needs | Based on | Status |
@@ -72,6 +74,10 @@ This is the second path, for backend practice. It can run alongside lab 1.
 | 5 | The API and queue | Jobs, `SKIP LOCKED`, workers that crash | Planned |
 
 After step 5, **Run checks** in the app gives real results.
+
+## More to explore
+
+[awesome-database-learning](https://github.com/pingcap/awesome-database-learning) lists courses, books and papers on how databases are built. Most of it goes deeper than Stackyard, so treat it as a library to visit after lab 1. Some of its links are to older versions of a course, so check for a newer one.
 
 ## After lab 1
 

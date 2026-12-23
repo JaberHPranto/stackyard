@@ -186,7 +186,7 @@ labs/course-platform/
   lab.yaml              brief, requirements, unit order
   units/
     03-many-to-many/
-      lesson.yaml       problem, concept, worked example, warm-up, sources
+      lesson.yaml       goals, problem, concept, worked example, warm-up, recap, sources
       example.sql       runnable worked example
       task.yaml         instructions and required operations
       checks.py         hidden until the unit is finished

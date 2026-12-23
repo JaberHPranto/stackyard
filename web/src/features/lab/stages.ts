@@ -1,10 +1,40 @@
 export const STAGES = [
-  { id: "problem", label: "Problem", tone: "learn" },
-  { id: "concept", label: "Concept", tone: "learn" },
-  { id: "example", label: "Example", tone: "learn" },
-  { id: "warm-up", label: "Warm-up", tone: "learn" },
-  { id: "task", label: "Task", tone: "task" },
-  { id: "reflect", label: "Reflect", tone: "pass" },
+  {
+    id: "problem",
+    purpose: "See why the obvious way fails",
+    label: "Problem",
+    tone: "learn",
+  },
+  {
+    id: "concept",
+    purpose: "Learn the idea that fixes it",
+    label: "Concept",
+    tone: "learn",
+  },
+  {
+    id: "example",
+    purpose: "Study a full solution, then try to break it",
+    label: "Example",
+    tone: "learn",
+  },
+  {
+    id: "warm-up",
+    purpose: "Check that it makes sense",
+    label: "Warm-up",
+    tone: "learn",
+  },
+  {
+    id: "task",
+    purpose: "Use it on a new problem",
+    label: "Task",
+    tone: "task",
+  },
+  {
+    id: "reflect",
+    purpose: "Explain your choice, and keep what matters",
+    label: "Reflect",
+    tone: "pass",
+  },
 ] as const;
 
 export type StageId = (typeof STAGES)[number]["id"];

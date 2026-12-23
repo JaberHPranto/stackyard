@@ -37,7 +37,7 @@ To get the latest version later, run `git pull`, then `pnpm install` again in `w
 
 ## Use it
 
-Pick a unit on the map. Units 1 (Entities and attributes) and 3 (Many-to-many) are written so far. Each has six stages, and you can move between them in any order from the bar at the top:
+Pick a unit on the map, or choose **List** at the top to see the whole course in order. Units 1 (Entities and attributes) and 3 (Many-to-many) are written so far. Each has six stages, and you can move between them in any order from the bar at the top:
 
 | Stage | What you do |
 | --- | --- |

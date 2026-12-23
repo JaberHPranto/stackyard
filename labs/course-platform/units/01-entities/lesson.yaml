@@ -1,4 +1,19 @@
 # Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Tell which things need a table of their own"
+  - "Put each fact in the one table it describes"
+  - "Choose a type for each column, and decide if it can be empty"
+
+# What to remember. Shown last.
+recap:
+  - "**An entity is a thing you must remember on its own.** It gets a table."
+  - "**An attribute describes one entity.** It gets a column, and is stored once."
+  - "**A name can repeat, but an `id` can't.** Use the `id` to change the right row."
+  - "**Store the fact, and work out the rest.** Keep the date, not the number of days."
+  - "**Use `NOT NULL` for facts you can't do without**, and `numeric` for money."
+
 problem:
   title: Which Rina is it?
   body: A library keeps everything in one list, with a row for each loan. Rina has a new phone number, 555-0199. But two members are called Rina.

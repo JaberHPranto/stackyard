@@ -92,6 +92,12 @@ export function StageLayout({ unit, unitCount, stage, children }: Props) {
           Unit {unit.number} of {unitCount}
         </span>
       </header>
+      <p className="bg-[#163039] px-5 py-2 text-center text-soft sm:px-8">
+        <span className="font-pixel text-chalk text-xl">
+          Step {current + 1} of {STAGES.length}
+        </span>
+        <span className="ml-3">{STAGES[current]?.purpose}</span>
+      </p>
       {children}
     </>
   );

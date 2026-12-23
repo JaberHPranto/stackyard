@@ -1,4 +1,19 @@
 # Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Spot when one column can't hold a relationship"
+  - "Build a join table, with a row for each link"
+  - "Let the database refuse duplicate and broken links"
+
+# What to remember. Shown last.
+recap:
+  - "**When both sides can have many, the link gets its own table.** Each link is one row."
+  - "**Facts about the pair live on the pair**, such as the order of authors."
+  - "**Both ids together make the primary key**, so the same link can't exist twice."
+  - "**`REFERENCES` refuses links to nothing.** `CASCADE` and `RESTRICT` decide what a delete does."
+  - "**The first column of a key matters most for finding rows.** Searching from the other side needs its own index."
+
 problem:
   title: The Talisman has two authors
   body: Each book has one `author_id`. That worked until today. Stephen King wrote this one with Peter Straub.
