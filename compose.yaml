@@ -6,4 +6,8 @@ services:
     ports:
       # Only this computer can open it.
       - "127.0.0.1:3000:3000"
+    env_file:
+      # Optional. Connects Chip to OpenRouter. See web/.env.example.
+      - path: web/.env.local
+        required: false
     restart: unless-stopped

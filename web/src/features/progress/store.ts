@@ -5,14 +5,18 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { NEW_UNIT, type UnitProgress } from "./progress";
 
-type ProgressState = {
+export type SavedProgress = {
   units: Record<string, UnitProgress>;
   lastUnit: string | null;
-  update: (unit: string, change: Partial<UnitProgress>) => void;
-  visit: (unit: string, stage: UnitProgress["stage"]) => void;
 };
 
-/** Kept in this browser until the API can store it. */
+type ProgressState = SavedProgress & {
+  update: (unit: string, change: Partial<UnitProgress>) => void;
+  visit: (unit: string, stage: UnitProgress["stage"]) => void;
+  replaceAll: (saved: SavedProgress) => void;
+};
+
+/** Kept in this browser. A progress file can move it to another one. */
 export const useProgress = create<ProgressState>()(
   persist(
     (set) => {
@@ -35,11 +39,25 @@ export const useProgress = create<ProgressState>()(
             ...change(state, unit, { stage }),
             lastUnit: unit,
           })),
+        replaceAll: (saved) => set(saved),
       };
     },
     {
       name: "stackyard-progress",
-      version: 1,
+      version: 2,
+      // Fills in whatever was added to a unit since it was saved.
+      migrate: (saved) => {
+        const { units, lastUnit } = saved as SavedProgress;
+        return {
+          units: Object.fromEntries(
+            Object.entries(units).map(([slug, unit]) => [
+              slug,
+              { ...NEW_UNIT, ...unit },
+            ]),
+          ),
+          lastUnit,
+        };
+      },
       partialize: ({ units, lastUnit }) => ({ units, lastUnit }),
     },
   ),
