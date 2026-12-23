@@ -1,0 +1,81 @@
+title: What's in a course?
+brief: "The owner says: \"A course is split into modules, and each module has lessons. Teachers decide the order of both. When a course is deleted, everything in it should go.\" You already have courses from unit 1."
+operations:
+  - name: add_course
+    params: [title]
+    summary: Saves a new course. Done for you
+  - name: list_courses
+    params: []
+    summary: Returns every course's id and title. Done for you
+  - name: add_module
+    params: [course_id, title, position]
+    summary: Adds a module to a course, in a chosen spot
+  - name: list_modules
+    params: [course_id]
+    summary: Returns a course's modules, id and title, in order
+  - name: add_lesson
+    params: [module_id, title, position]
+    summary: Adds a lesson to a module, in a chosen spot
+  - name: list_lessons
+    params: [module_id]
+    summary: Returns a module's lessons, id and title, in order
+  - name: delete_course
+    params: [course_id]
+    summary: Deletes a course and everything in it
+starter:
+  schema: |
+    CREATE TABLE course (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    -- Now add tables for modules and lessons.
+  operations: |
+    -- add_course
+    INSERT INTO course (title) VALUES (:title);
+
+    -- list_courses
+    SELECT id, title FROM course ORDER BY id;
+
+    -- add_module
+    -- uses :course_id, :title, :position
+
+
+    -- list_modules
+    -- uses :course_id
+
+
+    -- add_lesson
+    -- uses :module_id, :title, :position
+
+
+    -- list_lessons
+    -- uses :module_id
+
+
+    -- delete_course
+    -- uses :course_id
+checks:
+  - { id: lesson-order, title: Lessons come back in the teacher's order }
+  - { id: own-positions, title: Two courses can each have a module in position 1 }
+  - { id: taken-spot, title: A second lesson in the same spot is rejected }
+  - { id: unknown-module, title: A lesson in a module that doesn't exist is rejected }
+  - { id: delete-all, title: Deleting a course removes its modules and lessons }
+sampleFailure:
+  check: lesson-order
+  tried: Added "Indexes" at position 2, then "Joins" at position 1
+  expected: Joins, Indexes
+  got: Indexes, Joins
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - For each pair of tables, ask which one there are many of. Does a course have many modules, or a module many courses?
+  - The blog's photo table does almost the same job as a lesson. What does each of its lines do for a post?
+  - Make two tables. A module points at its course, and a lesson points at its module. Give both a position that's unique within its parent, and decide what a delete does to them.
+card: The id of a row in another table. It goes on the many side.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - A lesson's row says which module it's in. Does it also need to say which **course** it's in? Why, or why not?
+    - Now the cost. A teacher drags lesson 9 to the top of its module. Which rows have to change?
+  closing: "Here's how I weigh it: a lesson can find its course through its module, so storing both risks the two disagreeing. And whole-number positions are easy to read, but moving one lesson means renumbering the others. That's fine for a module with 20 lessons, and painful for a list with thousands."
+  next: Next, a course gets a second instructor, and one column stops being enough.

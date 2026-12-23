@@ -1,0 +1,212 @@
+# Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Point the rows of one table at a row in another"
+  - "Tell which side of a relationship holds the link"
+  - "Keep rows in an order that someone chose"
+
+# What to remember. Shown last.
+recap:
+  - "**The side with many holds the link.** Each comment stores its post's id."
+  - "**Point at the `id`, not the title.** Titles change and repeat."
+  - "**`REFERENCES` makes it a foreign key.** Postgres then refuses links to rows that don't exist."
+  - "**Deciding what a delete does is part of the design.** `CASCADE` takes the rows that point at it too."
+  - "**Rows have no order of their own.** Store a `position`, and ask for it with `ORDER BY`."
+
+problem:
+  title: A second comment arrives
+  body: A blog keeps each post's comment in the post's own row. That was fine with one comment. Now "Building a dam" has a second one.
+  table:
+    name: post
+    columns: [id, title, comment]
+    rows:
+      - ["1", Building a dam, Great photos!]
+      - ["2", Choosing a tree, Which saw?]
+  question: Where would you put the new comment?
+  prompt:
+    headline: Pick one and see what happens
+    body: The new comment says "How long did it take?" Try all three.
+  fixes:
+    - label: Add a comment_2 column
+      columns: [id, title, comment, { value: comment_2, wrong: true }]
+      rows:
+        - ["1", Building a dam, Great photos!, How long did it take?]
+        - ["2", Choosing a tree, Which saw?, { value: "NULL", wrong: true }]
+      headline: It works until the third comment
+      breaks:
+        - A popular post would need hundreds of columns, and most of them would sit empty.
+        - To find a word in the comments, you'd have to search every one of those columns.
+    - label: Copy the post for each comment
+      columns: [id, title, comment]
+      rows:
+        - ["1", Building a dam, Great photos!]
+        - ["2", Choosing a tree, Which saw?]
+        - [{ value: "3", wrong: true }, { value: Building a dam, wrong: true }, How long did it take?]
+      headline: Now there are two dam posts
+      breaks:
+        - The title is stored twice. Fix a typo in one, and the other stays wrong.
+        - Count the posts and you get three. The author wrote two.
+    - label: Give comments a table, with the post's title
+      name: comment
+      columns: [id, body, { value: post_title, wrong: true }]
+      rows:
+        - ["1", Great photos!, { value: Building a dam, wrong: true }]
+        - ["2", Which saw?, Choosing a tree]
+        - ["3", How long did it take?, { value: Building a dam, wrong: true }]
+      headline: So close
+      breaks:
+        - A table of their own is right. But rename the post, and its comments point at a title that's gone.
+        - Two posts can share a title. Which one is the comment for?
+
+concept:
+  kind: pick-parent
+  title: The many side holds the link
+  body: One post has many comments, and each comment belongs to one post. So the comment stores its post's id. A column that points at a row in another table is a **foreign key**.
+  question: Which post is each comment on?
+  help: Pick a post for each comment. Watch the `post_id` column.
+  child:
+    table: comment
+    column: body
+    items: [Great photos!, Which saw?, How long did it take?]
+  parent:
+    table: post
+    column: title
+    items: [Building a dam, Choosing a tree]
+  link: post_id
+  start: [1, 2, 1]
+  takeaway: Each comment has room for one `post_id`, so it has exactly one post. A post can still be picked as often as you like.
+
+example:
+  title: A blog, linked up
+  body: Comments and photos both point at a post. Photos also store their place, because the author chose an order for them.
+  tables:
+    - name: post
+      columns: [id, title]
+      rows: [["1", Building a dam], ["2", Choosing a tree]]
+    - name: comment
+      columns: [id, post_id, body]
+      rows: [["1", "1", Great photos!], ["2", "2", Which saw?], ["3", "1", How long did it take?]]
+    - name: photo
+      highlight: true
+      columns: [id, post_id, position, file]
+      rows: [["1", "1", "2", finished.jpg], ["2", "1", "1", first-logs.jpg], ["3", "2", "1", oak.jpg]]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: Each comment points at one post
+      body: "`post_id` is on the comment because each comment has only one post. The post would need a whole list of comments, and a column holds one value."
+      line: REFERENCES post (id)
+    - title: No comment without a post
+      body: "`NOT NULL` makes the link required, and `REFERENCES` makes it point at a real post. You need both."
+      line: post_id bigint NOT NULL
+    - title: Deleting a post takes its comments
+      body: Without `ON DELETE CASCADE`, Postgres refuses to delete a post that still has comments. Here, a comment means nothing without its post.
+      line: ON DELETE CASCADE
+    - title: Finding a post's comments needs an index
+      body: Postgres doesn't add one for a foreign key. Without it, every comment on the blog gets checked to find the few on one post.
+      line: CREATE INDEX
+    - title: The author's order is a fact
+      body: Rows come back in no promised order. If someone chose an order, you have to store it.
+      line: position smallint
+    - title: One photo in each spot
+      body: The pair must be unique, so each post has its own position 1. It also creates an index that starts with `post_id`, so photos need no index of their own.
+      line: UNIQUE (post_id, position)
+  seed: |
+    INSERT INTO post (title) VALUES ('Building a dam'), ('Choosing a tree');
+    INSERT INTO comment (post_id, body) VALUES
+      (1, 'Great photos!'), (2, 'Which saw?'), (1, 'How long did it take?');
+    INSERT INTO photo (post_id, position, file) VALUES
+      (1, 2, 'finished.jpg'), (1, 1, 'first-logs.jpg'), (2, 1, 'oak.jpg');
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Show the dam's photos in order
+      sql: |
+        SELECT position, file
+        FROM photo
+        WHERE post_id = 1
+        ORDER BY position;
+      outcome: accepted
+      accepted: finished.jpg was added first but shows second, because the author put it second.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Rename the dam post
+      sql: UPDATE post SET title = 'How I built a dam' WHERE id = 1;
+      followUp: SELECT id, post_id, body FROM comment WHERE post_id = 1 ORDER BY id;
+      outcome: accepted
+      accepted: Both comments are still attached. They point at the `id`, and that didn't change.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Comment on a post that doesn't exist
+      sql: INSERT INTO comment (post_id, body) VALUES (99, 'Hello?');
+      followUp: SELECT * FROM comment WHERE post_id = 99;
+      outcome: rejected
+      accepted: You now have a comment nobody will ever see. Without `REFERENCES`, Postgres doesn't look.
+      rejected: The foreign key checked for post 99 and didn't find it.
+    - label: Put two photos in one spot
+      sql: INSERT INTO photo (post_id, position, file) VALUES (1, 1, 'muddy-boots.jpg');
+      followUp: SELECT position, file FROM photo WHERE post_id = 1 ORDER BY position;
+      outcome: rejected
+      accepted: Two photos claim spot 1. Which one shows first? Postgres doesn't promise either.
+      rejected: "`UNIQUE` caught it. Post 1 already has a photo in spot 1."
+    - label: Delete the dam post
+      sql: DELETE FROM post WHERE id = 1;
+      followUp: SELECT id, post_id, body FROM comment ORDER BY id;
+      outcome: accepted
+      accepted: With `CASCADE`, its comments and photos went too. The other post kept its comment.
+      rejected: Comments still point at this post, so Postgres refuses. `CASCADE` would remove them for you.
+
+warmUp:
+  reference: |
+    CREATE TABLE photo (
+      id       bigint GENERATED ALWAYS
+               AS IDENTITY PRIMARY KEY,
+      post_id  bigint NOT NULL
+               REFERENCES post (id),
+      position smallint NOT NULL,
+      file     text NOT NULL,
+      UNIQUE (post_id, position)
+    );
+  questions:
+    - prompt: A shop has products, and each product gets many reviews. Where does the link go?
+      options:
+        - label: On the product, as a list of review ids
+          why: Then nothing checks that those reviews exist, and every new review has to edit the product.
+        - label: On the review, as a product_id
+          why: Each review is for one product, so one column is enough.
+          correct: true
+        - label: On both, so you can look either way
+          why: Two copies of one link can disagree. One is enough to look up both ways.
+    - prompt: You forget ORDER BY position. What order do the photos come back in?
+      options:
+        - label: By position anyway
+          why: Postgres stores the number, but doesn't know you want to sort by it.
+        - label: The order they were added
+          why: It often looks that way in a small table, so this mistake can hide for months.
+        - label: No promised order
+          why: Without `ORDER BY`, Postgres may return them in any order, and it can change.
+          correct: true
+    - prompt: Post 1 has a photo in position 1. Can post 2 have one there too?
+      options:
+        - label: Yes
+          why: The rule covers the pair, and (2, 1) isn't the same pair as (1, 1).
+          correct: true
+        - label: No, position must be unique
+          why: Look again at what's inside the brackets after `UNIQUE`.
+        - label: Only if it's the same file
+          why: The file isn't part of the rule at all.
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 3.3: Foreign Keys"
+      url: https://www.postgresql.org/docs/current/tutorial-fk.html
+      note: Why the database should check links, not your code.
+    - title: "PostgreSQL docs 5.5: Constraints"
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html
+      note: Unique pairs, what a delete does, and indexes on foreign keys.
+    - title: "PostgreSQL docs 5.1: Table Basics"
+      url: https://www.postgresql.org/docs/current/ddl-basics.html
+      note: Rows have no promised order.
+  goDeeper:
+    read:
+      title: Foreign Keys, from the PostgreSQL tutorial
+      url: https://www.postgresql.org/docs/current/tutorial-fk.html
+      note: One page. It shows the same rejected insert, with weather reports and cities.

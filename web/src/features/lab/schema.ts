@@ -25,6 +25,8 @@ const problem = z.object({
       table.and(
         z.object({
           label: z.string(),
+          /** Set when the fix makes a different table. */
+          name: z.string().optional(),
           headline: z.string(),
           breaks: z.array(z.string()).min(1),
         }),
@@ -83,7 +85,34 @@ const sortFacts = conceptBase
     { error: "Every fact needs an answer for each table, and a home in one" },
   );
 
-const concept = z.discriminatedUnion("kind", [linkGrid, sortFacts]);
+const list = z.object({
+  table: z.string(),
+  /** The column that shows each item. */
+  column: z.string(),
+  items: z.array(z.string()).min(1),
+});
+
+/** Pick one parent for each child row, and watch its foreign key. */
+const pickParent = conceptBase
+  .extend({
+    kind: z.literal("pick-parent"),
+    child: list,
+    parent: list.refine((p) => p.items.length > 1, {
+      error: "parent needs at least two items to choose between",
+    }),
+    /** The foreign key column on the child. */
+    link: z.string(),
+    /** The parent id each child starts with, counting from 1. */
+    start: z.array(z.int().positive()),
+  })
+  .refine(
+    (c) =>
+      c.start.length === c.child.items.length &&
+      c.start.every((id) => id <= c.parent.items.length),
+    { error: "start needs the id of a real parent for every child" },
+  );
+
+const concept = z.discriminatedUnion("kind", [linkGrid, sortFacts, pickParent]);
 
 const link = z.object({
   title: z.string(),
