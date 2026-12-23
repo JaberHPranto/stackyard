@@ -8,7 +8,7 @@ A personal, local-first platform for learning backend, database and system desig
 
 ## Get started
 
-You need [Node.js](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io/installation). You don't need Docker or Postgres yet.
+You need [Node.js](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io/installation). You don't need Postgres.
 
 ```sh
 git clone https://github.com/JaberHPranto/stackyard.git
@@ -18,6 +18,20 @@ pnpm dev
 ```
 
 Open <http://127.0.0.1:3000>. Press Ctrl+C in the terminal to stop.
+
+### Or use Docker
+
+With [Docker](https://docs.docker.com/get-docker/) you don't need Node or pnpm. From the `stackyard` folder:
+
+```sh
+docker compose up --build -d
+```
+
+Open <http://127.0.0.1:3000>. Run the same command after `git pull` or after editing `labs/`, because lessons are built into the image. To stop it, run `docker compose down`. Your progress is in the browser, so it's kept.
+
+Use `pnpm dev` when you're changing the app, since it reloads as you edit.
+
+### Update
 
 To get the latest version later, run `git pull`, then `pnpm install` again in `web/`.
 
