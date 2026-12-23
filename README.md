@@ -4,7 +4,7 @@ A personal, local-first platform for learning backend, database and system desig
 
 ![The map: ten units on a pixel art island](docs/screens/0-map.png)
 
-**Status:** early build. The map and all of unit 3 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
+**Status:** early build. The map and units 1 and 3 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
 
 ## Get started
 
@@ -23,12 +23,12 @@ To get the latest version later, run `git pull`, then `pnpm install` again in `w
 
 ## Use it
 
-Pick a unit on the map. Unit 3, Many-to-many, is the only one written so far. It has six stages, and you can move between them in any order from the bar at the top:
+Pick a unit on the map. Units 1 (Entities and attributes) and 3 (Many-to-many) are written so far. Each has six stages, and you can move between them in any order from the bar at the top:
 
 | Stage | What you do |
 | --- | --- |
 | Problem | Try the obvious fixes and see how each one breaks |
-| Concept | Link books and authors, and watch the table change |
+| Concept | Learn the idea by playing with it |
 | Example | Edit working SQL, run it, and try to break it |
 | Warm-up | Answer three questions, with an explanation for each answer |
 | Task | Write your own tables and queries for a new problem |
@@ -44,7 +44,7 @@ Each unit has three stars: one for passing the checks, one for passing without h
 
 - **Run checks shows sample results.** Your SQL is saved but not run, so only the explaining star can be earned.
 - **Chip's replies in Reflect are scripted.** They don't depend on what you write.
-- **The other nine units** appear on the map but have no lessons.
+- **The other eight units** appear on the map but have no lessons.
 
 ### Your progress
 
@@ -69,7 +69,8 @@ localStorage.removeItem("stackyard-progress")
 Units are plain files, so you don't need to touch the app:
 
 1. Find the unit's `slug` in `labs/course-platform/lab.yaml`, such as `01-entities`.
-2. Create `labs/course-platform/units/<slug>/` with `lesson.yaml`, `example.sql` and `task.yaml`. Use `03-many-to-many` as the model.
+2. Create `labs/course-platform/units/<slug>/` with `lesson.yaml`, `example.sql` and `task.yaml`. Use an existing unit as the model.
+   Base the facts on a source you trust, and list it under `sources` in `lesson.yaml`. Write in your own words: this repository is public, so don't paste text from books, blogs or videos.
 3. Run `pnpm test` in `web/`. It checks the format and runs the example against Postgres.
 
 The unit opens on the map as soon as its folder exists.

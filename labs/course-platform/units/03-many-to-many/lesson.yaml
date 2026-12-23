@@ -43,6 +43,7 @@ problem:
         - Count your books and you get three. The library owns two.
 
 concept:
+  kind: link-grid
   title: Make each link a row
   body: A book can have many authors, and an author can write many books. No single column can hold that. So give the links a table of their own, called a **join table**.
   question: Who wrote what?
@@ -82,7 +83,7 @@ example:
       body: Both columns together are the primary key, so Postgres rejects a duplicate for you.
       line: PRIMARY KEY (book_id, author_id)
     - title: Finding an author's books needs its own index
-      body: The primary key is sorted by `book_id` first. That doesn't help when you start from an author.
+      body: The primary key is sorted by `book_id` first. With many books, that's no help when you start from an author.
       line: CREATE INDEX
   seed: |
     INSERT INTO book (title) VALUES ('The Talisman'), ('Misery');
@@ -98,21 +99,25 @@ example:
         JOIN author a ON a.id = ba.author_id
         WHERE ba.book_id = 1
         ORDER BY ba.position;
+      outcome: accepted
       accepted: The join follows each link to a name, and `position` puts them in order.
       rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
     - label: Add Peter Straub twice
       sql: INSERT INTO book_author (book_id, author_id, position) VALUES (1, 2, 3);
       followUp: SELECT * FROM book_author WHERE book_id = 1 AND author_id = 2;
+      outcome: rejected
       accepted: The pair is in there twice. Nothing in your tables stops it any more.
       rejected: The composite primary key caught it. You wrote no extra code for this.
     - label: Add an author who doesn't exist
       sql: INSERT INTO book_author (book_id, author_id, position) VALUES (1, 99, 3);
       followUp: SELECT * FROM book_author WHERE author_id = 99;
+      outcome: rejected
       accepted: You now have a link to nobody. Without `REFERENCES`, Postgres doesn't look.
       rejected: "`REFERENCES` checks that author 99 is real before the row is saved."
     - label: Delete The Talisman
       sql: DELETE FROM book WHERE id = 1;
       followUp: SELECT * FROM book_author;
+      outcome: accepted
       accepted: The book is gone. With `CASCADE`, its links go too, so no row here should still say book 1.
       rejected: Links still point at this book, so Postgres refuses. `CASCADE` would remove them for you.
 
@@ -149,9 +154,23 @@ warmUp:
     - prompt: You drop the index on author_id. Which query slows down?
       options:
         - label: Find every book by one author
-          why: The primary key is sorted by `book_id` first, so it can't jump straight to an author.
+          why: The primary key is sorted by `book_id` first. With many books, that's no help for finding an author.
           correct: true
         - label: List one book's authors
           why: The primary key starts with `book_id`, so it still finds these quickly.
         - label: Both, equally
           why: One of them can still use the primary key. Which column does it start with?
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 5.5: Constraints"
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html
+      note: Join tables, composite keys, CASCADE and RESTRICT.
+    - title: "PostgreSQL docs 11.3: Multicolumn Indexes"
+      url: https://www.postgresql.org/docs/17/indexes-multicolumn.html
+      note: Why the first column of an index matters most.
+  goDeeper:
+    read:
+      title: Foreign keys, from the PostgreSQL docs
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK
+      note: Builds the same kind of join table for orders and products.

@@ -40,6 +40,13 @@ describe("runTry", () => {
   });
 });
 
+it("shows dates and money the way Postgres prints them", async () => {
+  const sql = "SELECT date '2024-03-01' AS day, 9.50::numeric(8, 2) AS cost";
+  expect(await runTry({ schema: "", seed: "" }, { sql })).toMatchObject({
+    rows: { rows: [["2024-03-01", "9.50"]] },
+  });
+});
+
 describe("checkSetup", () => {
   it("tells a mistake in the tables from rows that don't fit", async () => {
     expect(

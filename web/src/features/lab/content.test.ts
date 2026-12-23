@@ -35,13 +35,13 @@ describe("lab content", () => {
         expect(sql).toContain(reason.line);
     });
 
-    it("has an example that accepts its own sample rows", async () => {
+    it("has an example that behaves the way the lesson says", async () => {
       for (const attempt of lesson.example.tries) {
         const result = await runTry(
           { schema: sql, seed: lesson.example.seed },
           attempt,
         );
-        expect(result.status, attempt.label).not.toBe("setup_failed");
+        expect(result.status, attempt.label).toBe(attempt.outcome);
       }
     });
   });

@@ -33,6 +33,8 @@ The task comes fifth, after the concept has been explained, shown and practised.
 6. **Break and fix.** Units with a performance lesson load the design until it slows down, then ask for a fix.
 7. **Reflection.** One or two sentences on the tradeoff, which the AI coach challenges.
 
+Every unit names the pages its facts were checked against, and ends with one page to read and, where a good one exists, one video.
+
 Three rules keep this fair:
 
 - **Nothing untaught.** A task uses only concepts from its own lesson or earlier units. Anything beyond that is marked as an optional stretch.
@@ -184,7 +186,7 @@ labs/course-platform/
   lab.yaml              brief, requirements, unit order
   units/
     03-many-to-many/
-      lesson.yaml       problem, concept, worked example, warm-up
+      lesson.yaml       problem, concept, worked example, warm-up, sources
       example.sql       runnable worked example
       task.yaml         instructions and required operations
       checks.py         hidden until the unit is finished

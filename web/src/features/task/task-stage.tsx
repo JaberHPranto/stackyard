@@ -23,13 +23,15 @@ const FILES = ["schema", "operations"] as const satisfies Array<keyof Draft>;
 
 function starterFor(task: Task): Draft {
   return {
-    schema: "-- Create the tables this task needs.\n",
-    operations: task.operations
-      .map(
-        ({ name, params }) =>
-          `-- ${name}\n-- uses ${params.map((p) => `:${p}`).join(", ")}\n`,
-      )
-      .join("\n\n"),
+    schema: task.starter.schema ?? "-- Create the tables this task needs.\n",
+    operations:
+      task.starter.operations ??
+      task.operations
+        .map(
+          ({ name, params }) =>
+            `-- ${name}\n-- uses ${params.map((p) => `:${p}`).join(", ")}\n`,
+        )
+        .join("\n\n"),
   };
 }
 
@@ -39,9 +41,7 @@ export function TaskStage({ unit, task, card }: Props) {
   const update = useProgress((state) => state.update);
   const [file, setFile] = useState<keyof Draft>("schema");
   const [run, setRun] = useState<RunState>({ status: "idle", attempt: 0 });
-  const [runner] = useState(() =>
-    createSampleRunner(task.checks.map((check) => check.id)),
-  );
+  const [runner] = useState(() => createSampleRunner(task));
 
   const starter = starterFor(task);
   const draft: Draft = {

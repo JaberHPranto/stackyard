@@ -38,17 +38,63 @@ const side = z.object({
   items: z.array(z.string()).min(1),
 });
 
-const concept = z.object({
+const conceptBase = z.object({
   title: z.string(),
   body: z.string(),
   question: z.string(),
   help: z.string(),
+  takeaway: z.string(),
+});
+
+/** Link two lists, and watch each link become a row. */
+const linkGrid = conceptBase.extend({
+  kind: z.literal("link-grid"),
   left: side,
   right: side,
   joinTable: z.string(),
   /** Starting links, as 1-based [left, right] ids. */
   linked: z.array(z.tuple([z.int().positive(), z.int().positive()])),
-  takeaway: z.string(),
+});
+
+/** Put each fact in the table it describes. */
+const sortFacts = conceptBase
+  .extend({
+    kind: z.literal("sort-facts"),
+    tables: z.array(z.string()).min(2),
+    facts: z
+      .array(
+        z.object({
+          label: z.string(),
+          column: z.string(),
+          /** What to say for each table. Only the right one becomes a column. */
+          answers: z.record(z.string(), z.string()),
+          belongsTo: z.string(),
+        }),
+      )
+      .min(1),
+  })
+  .refine(
+    (c) =>
+      c.facts.every(
+        (fact) =>
+          c.tables.includes(fact.belongsTo) &&
+          c.tables.every((name) => name in fact.answers),
+      ),
+    { error: "Every fact needs an answer for each table, and a home in one" },
+  );
+
+const concept = z.discriminatedUnion("kind", [linkGrid, sortFacts]);
+
+const link = z.object({
+  title: z.string(),
+  url: z.url({ protocol: /^https$/ }),
+  note: z.string(),
+});
+
+const sources = z.object({
+  /** Pages the lesson's facts were checked against. */
+  basedOn: z.array(link).min(1),
+  goDeeper: z.object({ read: link, watch: link.optional() }),
 });
 
 const example = z.object({
@@ -66,6 +112,8 @@ const example = z.object({
         sql: z.string().trim(),
         /** A query to show afterwards, for statements that return no rows. */
         followUp: z.string().optional(),
+        /** What Postgres does with the unedited example. Tested by content.test.ts. */
+        outcome: z.enum(["accepted", "rejected"]),
         accepted: z.string(),
         rejected: z.string(),
       }),
@@ -96,27 +144,44 @@ export const lessonSchema = z.object({
     reference: z.string(),
     questions: z.array(question).min(1),
   }),
+  sources,
 });
 
-export const taskSchema = z.object({
-  title: z.string(),
-  brief: z.string(),
-  operations: z.array(
-    z.object({
-      name: z.string(),
-      params: z.array(z.string()),
-      summary: z.string(),
+export const taskSchema = z
+  .object({
+    title: z.string(),
+    brief: z.string(),
+    operations: z.array(
+      z.object({
+        name: z.string(),
+        params: z.array(z.string()),
+        summary: z.string(),
+      }),
+    ),
+    checks: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
+    /** Early units hand over part of the answer. Replaces the generated comments. */
+    starter: z
+      .object({ schema: z.string(), operations: z.string() })
+      .partial()
+      .default({}),
+    /** What the sample runner shows as a failed check, until the real one exists. */
+    sampleFailure: z.object({
+      check: z.string(),
+      tried: z.string(),
+      expected: z.string(),
+      got: z.string(),
     }),
-  ),
-  checks: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
-  hints: z.tuple([z.string(), z.string(), z.string()]),
-  card: z.string(),
-  reflection: z.object({
-    questions: z.array(z.string()).min(1),
-    closing: z.string(),
-    next: z.string(),
-  }),
-});
+    hints: z.tuple([z.string(), z.string(), z.string()]),
+    card: z.string(),
+    reflection: z.object({
+      questions: z.array(z.string()).min(1),
+      closing: z.string(),
+      next: z.string(),
+    }),
+  })
+  .refine((t) => t.checks.some((check) => check.id === t.sampleFailure.check), {
+    error: "sampleFailure.check must be the id of a check",
+  });
 
 export const labSchema = z.object({
   title: z.string(),
@@ -138,6 +203,8 @@ export const labSchema = z.object({
 
 export type Cell = z.output<typeof cell>;
 export type Lesson = z.output<typeof lessonSchema>;
+export type Concept = z.output<typeof concept>;
+export type Sources = z.output<typeof sources>;
 export type Task = z.output<typeof taskSchema>;
 export type Lab = z.output<typeof labSchema>;
 export type LabUnit = Lab["units"][number];

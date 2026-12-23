@@ -196,7 +196,7 @@ export function ExampleStage({ unit, example, sql }: Props) {
 
 const SETUP_HELP = {
   schema: "Your SQL has a mistake, so the tables weren't created.",
-  seed: "Your tables were created, but the sample books and authors don't fit them. Reset the example to get back to a version that works.",
+  seed: "Your tables were created, but the sample rows don't fit them. Reset the example to get back to a version that works.",
 };
 
 function ExampleOutput({

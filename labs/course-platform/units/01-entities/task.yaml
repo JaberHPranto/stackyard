@@ -1,0 +1,78 @@
+title: What must it remember?
+brief: "The owner of a course platform tells you: \"Students sign up with a name and an email. We greet them with how many days they've been with us. Courses have a title and a price. Instructors have a name, and some have a short bio. Most of them join before they teach anything.\""
+operations:
+  - name: add_student
+    params: [name, email, joined_on]
+    summary: Saves a new student
+  - name: find_student
+    params: [email]
+    summary: Returns the student's id, name and joined_on
+  - name: change_student_email
+    params: [student_id, email]
+    summary: Gives one student a new email
+  - name: add_instructor
+    params: [name, bio]
+    summary: Saves a new instructor. The bio can be empty
+  - name: add_course
+    params: [title, price]
+    summary: Saves a new course
+  - name: list_courses
+    params: []
+    summary: Returns every course's id, title and price
+starter:
+  schema: |
+    CREATE TABLE student (
+      id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY
+      -- What must you remember about a student?
+    );
+
+    -- What else needs a table?
+  operations: |
+    -- The first one is done for you. A name after a colon is a value
+    -- the platform fills in when it runs your SQL.
+
+    -- add_student
+    INSERT INTO student (name, email, joined_on)
+    VALUES (:name, :email, :joined_on);
+
+    -- find_student
+    -- uses :email
+
+
+    -- change_student_email
+    -- uses :student_id, :email
+
+
+    -- add_instructor
+    -- uses :name, :bio
+
+
+    -- add_course
+    -- uses :title, :price
+
+
+    -- list_courses
+checks:
+  - { id: find-student, title: A new student can be found by email }
+  - { id: same-name, title: Changing one student's email leaves a namesake alone }
+  - { id: no-bio, title: An instructor with no bio can join }
+  - { id: no-name, title: A student with no name is rejected }
+  - { id: exact-price, title: A price of 19.99 comes back as exactly 19.99 }
+sampleFailure:
+  check: exact-price
+  tried: Added a course priced 19.99, then listed the courses
+  expected: "19.99"
+  got: "20"
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - Which things in the owner's words exist on their own, even if nothing else mentions them?
+  - Compare the owner's words with the library's member and book tables. Which columns there may be empty, and which type holds money?
+  - Make one table each for students, instructors and courses. Require every fact except the bio, and give each table an id.
+card: A thing you must remember on its own. It gets a table, and its facts become columns.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - The owner wants to greet students with how many days they've been here. What did you store for that, and why not the number of days?
+    - Now the other side. A report counts the days for a million students, every minute. Would you store the number then?
+  closing: "Here's how I weigh it: store the fact, and work out the rest. Saving a worked-out answer can be worth it when working it out is too slow, but then something has to keep it right."
+  next: Next, you'll split a course into modules and lessons, and keep them in order.

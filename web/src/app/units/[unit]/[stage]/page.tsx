@@ -49,6 +49,7 @@ export default async function StagePage({ params }: Props) {
         unit={slug}
         unitNumber={unit.number}
         reflection={task.reflection}
+        sources={lesson.sources}
       />
     ),
   };

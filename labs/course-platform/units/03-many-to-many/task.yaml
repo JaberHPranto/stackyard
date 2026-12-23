@@ -16,6 +16,11 @@ checks:
   - { id: unknown-instructor, title: An unknown instructor is rejected }
   - { id: no-orphans, title: Deleting a course leaves no orphaned links }
   - { id: uses-index, title: Finding an instructor's courses uses an index }
+sampleFailure:
+  check: chosen-order
+  tried: Added Rafi at position 2, then Mitu at position 1
+  expected: Mitu, Rafi
+  got: Rafi, Mitu
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - What decides the order of rows when a query doesn't ask for one?

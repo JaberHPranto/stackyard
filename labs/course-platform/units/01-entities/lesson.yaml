@@ -1,0 +1,211 @@
+# Text can use `code` and **bold**.
+problem:
+  title: Which Rina is it?
+  body: A library keeps everything in one list, with a row for each loan. Rina has a new phone number, 555-0199. But two members are called Rina.
+  table:
+    name: loan_list
+    columns: [member, phone, book]
+    rows:
+      - [Rina, 555-0101, Misery]
+      - [Rina, 555-0101, The Talisman]
+      - [Rina, 555-0155, Ghost Story]
+  question: How would you keep this list right?
+  prompt:
+    headline: Pick one and see what happens
+    body: The Rina who called has borrowed Misery and The Talisman. Try all three.
+  fixes:
+    - label: Change the first row you find
+      columns: [member, phone, book]
+      rows:
+        - [Rina, 555-0199, Misery]
+        - [Rina, { value: 555-0101, wrong: true }, The Talisman]
+        - [Rina, 555-0155, Ghost Story]
+      headline: Now she has two phone numbers
+      breaks:
+        - The same fact was written twice, and you only changed one copy.
+        - Nothing in the list says which number is the right one.
+    - label: Change every row that says Rina
+      columns: [member, phone, book]
+      rows:
+        - [Rina, 555-0199, Misery]
+        - [Rina, 555-0199, The Talisman]
+        - [Rina, { value: 555-0199, wrong: true }, Ghost Story]
+      headline: You changed someone else's number
+      breaks:
+        - The Rina who borrowed Ghost Story is a different person. Her real number is gone.
+        - A name isn't enough to tell two people apart.
+    - label: Delete her returned loans first
+      columns: [member, phone, book]
+      rows:
+        - [Rina, 555-0155, Ghost Story]
+      headline: You deleted a member
+      breaks:
+        - Her phone number only existed inside her loans. Remove them, and the library forgets her.
+        - It works the other way too. A new member who hasn't borrowed anything has nowhere to go.
+
+concept:
+  kind: sort-facts
+  title: One table for each kind of thing
+  body: Ask what the library must remember even when nothing else mentions it. Each answer is an **entity**, and gets its own table. A fact that describes one of them is an **attribute**, and becomes a column.
+  question: What does each fact describe?
+  help: Pick a table for each fact. Wrong picks tell you why.
+  tables: [member, book, loan]
+  facts:
+    - label: Phone number
+      column: phone
+      belongsTo: member
+      answers:
+        member: It describes a person, so it's stored once and changed once.
+        book: A phone number says nothing about a book.
+        loan: Then every loan carries a copy, which is how the list went wrong.
+    - label: Year published
+      column: published
+      belongsTo: book
+      answers:
+        member: This one says nothing about a person.
+        book: It stays the same however many times the book is borrowed.
+        loan: The year would be copied onto every loan of the same book.
+    - label: Day borrowed
+      column: borrowed_on
+      belongsTo: loan
+      answers:
+        member: A member borrows many times. Which day would you write down?
+        book: A book is borrowed many times. Which day would you write down?
+        loan: Right. An entity can be something that happens, not only a person or an object.
+    - label: Day they joined
+      column: joined_on
+      belongsTo: member
+      answers:
+        member: They joined once, so it's one fact about one person.
+        book: Books don't join the library as members.
+        loan: They joined once, not once for each loan.
+  takeaway: A loan also has to say who borrowed what. Pointing one table at another comes in unit 2.
+
+example:
+  title: The library, sorted out
+  body: Members and books each get a table. A member exists before their first loan, and a book exists before anyone borrows it.
+  tables:
+    - name: member
+      columns: [id, name, phone, joined_on]
+      rows:
+        - ["1", Rina, 555-0101, 2024-03-01]
+        - ["2", Rina, 555-0155, 2025-08-15]
+        - ["3", Karim, 555-0142, 2026-01-20]
+    - name: book
+      columns: [id, title, published, cost]
+      rows:
+        - ["1", Misery, "1987", "9.50"]
+        - ["2", The Talisman, "1984", "12.00"]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: Every row gets its own number
+      body: Two members can both be called Rina. `id` is a number Postgres hands out, so it always means one row. Unit 2 does more with it.
+      line: GENERATED ALWAYS AS IDENTITY
+    - title: A member can have no phone
+      body: Without `NOT NULL`, a column may be left empty. Use `NOT NULL` for facts you can't do without, such as a name.
+      line: phone     text
+    - title: Store the date, not the years
+      body: "\"Member for 2 years\" is wrong by next year. The day they joined never changes, and you can work out the rest."
+      line: joined_on date
+    - title: Money is numeric
+      body: "`numeric` keeps exact decimals. `real` and `double precision` only store close values, so small errors can add up."
+      line: numeric(8, 2)
+    - title: The type is a rule
+      body: A `smallint` column only takes whole numbers, so nobody can save "about 1987" as the year.
+      line: published smallint
+  seed: |
+    INSERT INTO member (name, phone, joined_on) VALUES
+      ('Rina', '555-0101', '2024-03-01'),
+      ('Rina', '555-0155', '2025-08-15'),
+      ('Karim', '555-0142', '2026-01-20');
+    INSERT INTO book (title, published, cost) VALUES
+      ('Misery', 1987, 9.50),
+      ('The Talisman', 1984, 12.00);
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Change Rina's number
+      sql: UPDATE member SET phone = '555-0199' WHERE id = 1;
+      followUp: SELECT id, name, phone FROM member ORDER BY id;
+      outcome: accepted
+      accepted: One row changed, and the other Rina kept hers. That's the problem from the start, solved.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Add a member with no phone
+      sql: INSERT INTO member (name, joined_on) VALUES ('Mitu', '2026-12-01');
+      followUp: SELECT id, name, phone FROM member ORDER BY id;
+      outcome: accepted
+      accepted: The phone is `NULL`, which means there's no value. She's a member, and she hasn't borrowed anything.
+      rejected: Your tables now insist on something she doesn't have. Is that fact really needed?
+    - label: Add a member with no name
+      sql: INSERT INTO member (phone, joined_on) VALUES ('555-0177', '2026-12-01');
+      followUp: SELECT id, name, phone FROM member ORDER BY id;
+      outcome: rejected
+      accepted: You now have a member nobody can greet. `NOT NULL` on `name` would have stopped it.
+      rejected: "`NOT NULL` stopped a row the library couldn't use."
+    - label: Find members, longest first
+      sql: |
+        SELECT name, joined_on, current_date - joined_on AS days
+        FROM member
+        ORDER BY joined_on;
+      outcome: accepted
+      accepted: Nobody stored the days. Postgres worked them out from the date, so they're right every time you ask.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+
+warmUp:
+  reference: |
+    CREATE TABLE member (
+      id        bigint GENERATED ALWAYS
+                AS IDENTITY PRIMARY KEY,
+      name      text NOT NULL,
+      phone     text,
+      joined_on date NOT NULL
+    );
+  questions:
+    - prompt: The library buys a book nobody has borrowed yet. Where does it go?
+      options:
+        - label: In a loan, with the member left blank
+          why: Nothing was borrowed, so that loan never happened. The library would count it anyway.
+        - label: In the book table
+          why: The library must remember it with or without a loan, so it's an entity of its own.
+          correct: true
+        - label: Nowhere until someone borrows it
+          why: Then nobody could find it in the catalogue to borrow it.
+    - prompt: The library wants to show each member's age. What do you store?
+      options:
+        - label: Their date of birth
+          why: It never changes, and today's age can always be worked out from it.
+          correct: true
+        - label: Their age
+          why: It's right today and wrong after their next birthday. Who would update it?
+        - label: Both, to be safe
+          why: Two copies of one fact can disagree. That's the same trouble as the loan list.
+    - prompt: Two members are called Rina. How do you pick the row to change?
+      options:
+        - label: By name
+          why: That matches both of them.
+        - label: By phone number
+          why: It might work today, but a family can share a phone, and it can be empty.
+        - label: By id
+          why: Postgres gives each row a different id, so it always means one member.
+          correct: true
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 5.1: Table Basics"
+      url: https://www.postgresql.org/docs/current/ddl-basics.html
+      note: Tables, columns, types, and why rows have no order of their own.
+    - title: "PostgreSQL docs 5.5: Constraints"
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html
+      note: NOT NULL and primary keys.
+    - title: "PostgreSQL docs 8.1: Numeric Types"
+      url: https://www.postgresql.org/docs/current/datatype-numeric.html
+      note: Why money belongs in numeric.
+  goDeeper:
+    read:
+      title: Table Basics, from the PostgreSQL docs
+      url: https://www.postgresql.org/docs/current/ddl-basics.html
+      note: Short, and it covers everything a first table needs.
+    watch:
+      title: "CMU 15-445, lecture 1: Relational Model & Algebra"
+      url: https://www.youtube.com/watch?v=7NPIENPr-zk
+      note: A full university lecture that goes well past this unit. Watch it for the theory behind tables.

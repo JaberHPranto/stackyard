@@ -16,7 +16,17 @@ let database: Promise<PGlite> | undefined;
 
 function openDatabase() {
   database ??= import("@electric-sql/pglite")
-    .then(({ PGlite }) => PGlite.create())
+    .then(({ PGlite, types }) => {
+      // Show dates the way Postgres prints them, not as JavaScript dates.
+      const asText = (value: string) => value;
+      return PGlite.create({
+        parsers: {
+          [types.DATE]: asText,
+          [types.TIMESTAMP]: asText,
+          [types.TIMESTAMPTZ]: asText,
+        },
+      });
+    })
     .catch((error) => {
       database = undefined;
       throw error;
