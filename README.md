@@ -107,6 +107,8 @@ Run these in `web/`:
 | --- | --- |
 | [`web/`](web) | Next.js app |
 | [`labs/`](labs) | Lessons and tasks, one folder per unit |
+| [`docs/PATH.md`](docs/PATH.md) | The learning path, with the source of every unit |
+| [`runner/`](runner) | Runs your SQL in a throwaway Postgres. In progress |
 | [`docs/SRS.md`](docs/SRS.md) | Requirements, architecture, lab format, curriculum and build order |
 | [`docs/screens/`](docs/screens) | A screenshot of each main screen |
 | [`design/screens/`](design/screens) | Source of every screen, plus `canvas.json` with the layout |
@@ -132,4 +134,4 @@ Images are written to `design/art/out/`, which git ignores. Some names differ fr
 
 ## Next
 
-The runner: a command that starts Postgres in Docker, applies a schema and runs the checks for unit 3. The task page talks to it through one type, `Runner` in `web/src/features/task/runner.ts`. See the build order in the SRS.
+The runner. It already starts a throwaway Postgres, and [step 2](docs/build/02-apply-schema.md) applies a schema to it. The later steps are in the [learning path](docs/PATH.md). The task page talks to it through one type, `Runner` in `web/src/features/task/runner.ts`. See the build order in the SRS.
