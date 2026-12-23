@@ -14,6 +14,7 @@ const saved = {
       explained: true,
       reflection: ["Because"],
       replies: ["Good"],
+      asides: [{ question: 0, text: "What?", reply: "Think of a shop." }],
       draft: {
         schema: "-- \u09ac\u09be\u0982\u09b2\u09be",
         operations: "SELECT 1;",

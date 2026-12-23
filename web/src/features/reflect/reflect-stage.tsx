@@ -6,6 +6,7 @@ import { PixelButton, PixelLink } from "@/components/pixel-button";
 import { RichText } from "@/components/rich-text";
 import { Sprite } from "@/components/sprite";
 import { StageMain } from "@/components/stage-layout";
+import { MAX_ANSWER, MAX_ASIDES } from "@/features/coach/messages";
 import { askChip, useCoachConnected } from "@/features/coach/use-coach";
 import type { Lesson, Sources, Task } from "@/features/lab/schema";
 import { stageHref } from "@/features/lab/stages";
@@ -27,6 +28,8 @@ type Props = {
   recap: Lesson["recap"];
 };
 
+const HELP = "Can you explain the question more simply?";
+
 const QUALITIES = [
   ["The reason.", "What does this choice make possible?"],
   ["The cost.", "What got slower or more complex?"],
@@ -47,46 +50,64 @@ export function ReflectStage({
   const { questions } = reflection;
   const answers = progress.reflection;
   const connected = useCoachConnected();
-  // The answer Chip is reading, or the one he couldn't reply to.
-  const [asking, setAsking] = useState<number | null>(null);
-  const [problem, setProblem] = useState<{ at: number; text: string } | null>(
-    null,
-  );
-  const done = answers.length >= questions.length && asking === null;
+  // What Chip is reading right now.
+  const [reading, setReading] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const done = answers.length >= questions.length;
 
-  async function ask(at: number, upTo: string[]) {
-    setAsking(at);
+  function saveAnswer(answer: string, reply: string | null) {
+    const next = [...answers, answer];
+    update(unit, {
+      reflection: next,
+      replies: [...answers.map((_, i) => progress.replies[i] ?? null), reply],
+      explained: progress.explained || next.length >= questions.length,
+    });
+    setText("");
+    setProblem(null);
+  }
+
+  async function ask(message: string) {
+    setReading(message);
     setProblem(null);
     const result = await askChip({
       unit,
-      answers: upTo,
+      answers,
+      asides: progress.asides
+        .filter((aside) => aside.question === answers.length)
+        .slice(-MAX_ASIDES)
+        .map((aside) => ({ text: aside.text, reply: aside.reply })),
+      text: message,
       solved: starsFor(progress).solved,
       draft: progress.draft,
     });
-    setAsking(null);
+    setReading(null);
     if ("problem" in result) {
-      setProblem({ at, text: result.problem });
-      return;
+      setProblem(result.problem);
+    } else if (result.answered) {
+      saveAnswer(message, result.reply);
+    } else {
+      const aside = {
+        question: answers.length,
+        text: message,
+        reply: result.reply,
+      };
+      update(unit, { asides: [...progress.asides, aside] });
+      // Keeps a half-written answer when the help button was used.
+      if (message === text.trim()) setText("");
     }
-    const saved = useProgress.getState().units[unit]?.replies ?? [];
-    update(unit, {
-      replies: questions.map((_, index) =>
-        index === at ? result.reply : (saved[index] ?? null),
-      ),
-    });
   }
 
   function send(event: FormEvent) {
     event.preventDefault();
-    const answer = text.trim();
-    if (!answer) return;
-    const next = [...answers, answer];
-    update(unit, {
-      reflection: next,
-      explained: next.length >= questions.length,
-    });
-    setText("");
-    if (connected) ask(next.length - 1, next);
+    const message = text.trim();
+    if (!message) return;
+    if (connected) ask(message);
+    else saveAnswer(message, null);
+  }
+
+  /** The star stays, because it was earned once. */
+  function startOver() {
+    update(unit, { reflection: [], replies: [], asides: [] });
   }
 
   return (
@@ -97,33 +118,35 @@ export function ReflectStage({
             Explain it to Chip
           </h1>
           <div aria-live="polite" className="flex flex-col gap-[26px]">
-            {questions
-              .slice(0, asking === null ? answers.length + 1 : answers.length)
-              .map((question, index) => (
-                <Fragment key={question}>
-                  <ChipLine text={question} />
-                  {answers[index] && (
-                    <p className="ml-[52px] whitespace-pre-wrap bg-raised px-5 pt-3.5 pb-4 text-base leading-[25px] sm:ml-[106px]">
-                      {answers[index]}
-                    </p>
-                  )}
-                  {answers[index] && (
-                    <Reply
-                      text={progress.replies[index] ?? null}
-                      asking={asking === index}
-                      problem={problem?.at === index ? problem.text : null}
-                      onAsk={
-                        connected && asking === null
-                          ? () => ask(index, answers.slice(0, index + 1))
-                          : undefined
-                      }
-                    />
-                  )}
-                </Fragment>
-              ))}
+            {questions.slice(0, answers.length + 1).map((question, index) => (
+              <Fragment key={question}>
+                <ChipLine text={question} />
+                {progress.asides
+                  .filter((aside) => aside.question === index)
+                  .map((aside) => (
+                    <Fragment key={aside.reply}>
+                      <LearnerLine text={aside.text} />
+                      <ChipLine text={aside.reply} />
+                    </Fragment>
+                  ))}
+                {answers[index] && <LearnerLine text={answers[index]} />}
+                {progress.replies[index] && (
+                  <ChipLine text={progress.replies[index]} />
+                )}
+              </Fragment>
+            ))}
             {done && <ChipLine text={reflection.closing} />}
+            {reading && (
+              <>
+                <LearnerLine text={reading} />
+                <p className="ml-[52px] text-muted sm:ml-[106px]">
+                  Chip is reading…
+                </p>
+              </>
+            )}
+            {problem && <p className="text-fail-text">{problem}</p>}
           </div>
-          {ready && answers.length < questions.length && asking === null && (
+          {ready && !done && !reading && (
             <form onSubmit={send}>
               <label htmlFor="reflection" className="sr-only">
                 Your answer to Chip
@@ -131,20 +154,46 @@ export function ReflectStage({
               <textarea
                 id="reflection"
                 rows={4}
+                maxLength={MAX_ANSWER}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="One or two sentences is enough"
+                placeholder={
+                  connected
+                    ? "Answer in a sentence or two, or ask Chip about the question"
+                    : "One or two sentences is enough"
+                }
                 className="block w-full resize-y border-4 border-line bg-panel px-4 py-3.5 text-base leading-[25px] outline-offset-0 placeholder:text-[#a0b8b9]"
               />
-              <PixelButton
-                type="submit"
-                tone="pass"
-                disabled={!text.trim()}
-                className="mt-5 ml-1"
-              >
-                Send to Chip
-              </PixelButton>
+              <div className="mt-5 flex flex-wrap gap-5 px-1">
+                <PixelButton
+                  type="submit"
+                  tone="pass"
+                  disabled={!text.trim() || connected === null}
+                >
+                  Send to Chip
+                </PixelButton>
+                {connected && !problem && (
+                  <PixelButton tone="quiet" onClick={() => ask(HELP)}>
+                    I don't get the question
+                  </PixelButton>
+                )}
+                {problem && text.trim() && (
+                  <PixelButton
+                    tone="quiet"
+                    onClick={() => saveAnswer(text.trim(), null)}
+                  >
+                    Save without a reply
+                  </PixelButton>
+                )}
+              </div>
             </form>
+          )}
+          {ready && done && (
+            <div className="px-1">
+              <PixelButton tone="quiet" onClick={startOver}>
+                Clear and answer again
+              </PixelButton>
+            </div>
           )}
         </div>
 
@@ -175,7 +224,7 @@ export function ReflectStage({
               {connected !== null && (
                 <p className="mt-2.5 text-muted">
                   {connected
-                    ? "Your answer and your SQL are sent to OpenRouter, so Chip can reply."
+                    ? "What you write and your SQL are sent to OpenRouter, so Chip can reply. Asking for help doesn't use up the question."
                     : "Chip isn't connected, so he won't reply to what you write. The README shows how to connect him."}
                 </p>
               )}
@@ -193,34 +242,11 @@ export function ReflectStage({
   );
 }
 
-type ReplyProps = {
-  text: string | null;
-  asking: boolean;
-  problem: string | null;
-  /** Missing when Chip can't be asked right now. */
-  onAsk?: () => void;
-};
-
-/** What Chip says about one answer, or a way to ask him. */
-function Reply({ text, asking, problem, onAsk }: ReplyProps) {
-  if (asking) {
-    return (
-      <p className="ml-[52px] text-muted sm:ml-[106px]">
-        Chip is reading your answer…
-      </p>
-    );
-  }
-  if (text) return <ChipLine text={text} />;
-  if (!problem && !onAsk) return null;
+function LearnerLine({ text }: { text: string }) {
   return (
-    <div className="ml-[52px] sm:ml-[106px]">
-      {problem && <p className="mb-4 text-fail-text">{problem}</p>}
-      {onAsk && (
-        <PixelButton tone="quiet" onClick={onAsk} className="ml-1">
-          {problem ? "Ask again" : "Ask Chip about this"}
-        </PixelButton>
-      )}
-    </div>
+    <p className="ml-[52px] whitespace-pre-wrap bg-raised px-5 pt-3.5 pb-4 text-base leading-[25px] sm:ml-[106px]">
+      {text}
+    </p>
   );
 }
 

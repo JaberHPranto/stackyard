@@ -44,7 +44,7 @@ export const useProgress = create<ProgressState>()(
     },
     {
       name: "stackyard-progress",
-      version: 2,
+      version: 3,
       // Fills in whatever was added to a unit since it was saved.
       migrate: (saved) => {
         const { units, lastUnit } = saved as SavedProgress;

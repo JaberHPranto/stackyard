@@ -75,7 +75,7 @@ localStorage.removeItem("stackyard-progress")
 
 ### Connect Chip
 
-Chip can read what you write in Reflect, look at your SQL, and tell you what you missed. He uses [OpenRouter](https://openrouter.ai), so you need an account with some credit. Each reply costs a little, and everything else works without him.
+Chip can read what you write in Reflect, look at your SQL, and tell you what you missed. He uses [OpenRouter](https://openrouter.ai), so you need an account with some credit. Each reply costs a little, and everything else works without him. You can also ask him to explain a question. That doesn't count as your answer.
 
 1. In `web/`, copy the example settings: `cp .env.example .env.local`
 2. Create a key at <https://openrouter.ai/settings/keys> and paste it after `OPENROUTER_API_KEY=`. Give the key a small credit limit there.

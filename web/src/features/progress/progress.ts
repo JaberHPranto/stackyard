@@ -2,6 +2,9 @@ import type { StageId } from "@/features/lab/stages";
 
 export type Draft = { schema: string; operations: string };
 
+/** A question the learner asked Chip, instead of answering his. */
+export type Aside = { question: number; text: string; reply: string };
+
 export type UnitProgress = {
   stage: StageId;
   warmUpAnswered: number;
@@ -9,8 +12,9 @@ export type UnitProgress = {
   /** Null until real checks pass. Records the hints used at that moment. */
   solvedWithHints: number | null;
   reflection: string[];
-  /** Chip's reply to each answer. Null when he wasn't asked or didn't answer. */
+  /** Chip's reply to each answer. Null when he couldn't reply. */
   replies: Array<string | null>;
+  asides: Aside[];
   explained: boolean;
   draft: Draft;
 };
@@ -22,6 +26,7 @@ export const NEW_UNIT: UnitProgress = {
   solvedWithHints: null,
   reflection: [],
   replies: [],
+  asides: [],
   explained: false,
   draft: { schema: "", operations: "" },
 };
