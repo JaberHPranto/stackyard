@@ -1,0 +1,9 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      # Only this computer can open it.
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped

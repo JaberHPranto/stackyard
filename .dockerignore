@@ -1,0 +1,8 @@
+# Send only what the web app needs.
+*
+!labs
+!web
+**/node_modules
+**/.next
+**/.env*
+**/*.tsbuildinfo
