@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/cn";
 import { ChecksPanel, type RunState } from "./checks-panel";
 import { HintPanel } from "./hint-panel";
-import { createSampleRunner } from "./sample-runner";
+import { runChecks } from "./runner";
 
 type Props = { unit: string; task: Task; card: LabUnit["card"] };
 
@@ -41,7 +41,6 @@ export function TaskStage({ unit, task, card }: Props) {
   const update = useProgress((state) => state.update);
   const [file, setFile] = useState<keyof Draft>("schema");
   const [run, setRun] = useState<RunState>({ status: "idle", attempt: 0 });
-  const [runner] = useState(() => createSampleRunner(task));
 
   const starter = starterFor(task);
   const draft: Draft = {
@@ -49,20 +48,25 @@ export function TaskStage({ unit, task, card }: Props) {
     operations: progress.draft.operations || starter.operations,
   };
 
-  async function runChecks() {
+  async function startRun() {
     const attempt = run.attempt + 1;
     setRun({ status: "running", attempt });
     try {
-      const result = await runner.run({ unit, ...draft });
+      const result = await runChecks({
+        unit,
+        operationNames: task.operations.map((operation) => operation.name),
+        ...draft,
+      });
       setRun({ status: "done", attempt, result });
       const passed =
         result.status === "finished" &&
         result.checks.every((check) => !check.failure);
-      if (passed && !runner.isSample && progress.solvedWithHints === null) {
+      if (passed && progress.solvedWithHints === null) {
         update(unit, { solvedWithHints: progress.hintsOpened });
       }
-    } catch {
-      setRun({ status: "unreachable", attempt });
+    } catch (error) {
+      console.error(error);
+      setRun({ status: "crashed", attempt });
     }
   }
 
@@ -127,7 +131,7 @@ export function TaskStage({ unit, task, card }: Props) {
             Saves as you type
           </span>
           <PixelButton
-            onClick={runChecks}
+            onClick={startRun}
             disabled={!ready || run.status === "running"}
           >
             {run.status === "running" ? "Running…" : "Run checks"}
@@ -150,7 +154,6 @@ export function TaskStage({ unit, task, card }: Props) {
         unit={unit}
         checks={task.checks}
         run={run}
-        isSample={runner.isSample}
         progress={progress}
         card={card && { ...card, summary: task.card }}
       />

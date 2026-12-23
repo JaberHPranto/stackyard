@@ -6,21 +6,29 @@ operations:
     summary: Links an instructor to a course at a position
   - name: list_course_instructors
     params: [course_id]
-    summary: Returns a course's instructors, in order
+    summary: Returns the name of each of a course's instructors, in order
   - name: list_instructor_courses
     params: [instructor_id]
-    summary: Returns everything one instructor teaches
+    summary: Returns the title of each course one instructor teaches
+starter:
+  schema: |
+    CREATE TABLE course (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    CREATE TABLE instructor (
+      id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL
+    );
+
+    -- Now link them.
 checks:
   - { id: chosen-order, title: Two instructors come back in the chosen order }
   - { id: no-duplicates, title: Adding the same instructor twice is rejected }
   - { id: unknown-instructor, title: An unknown instructor is rejected }
   - { id: no-orphans, title: Deleting a course leaves no orphaned links }
   - { id: uses-index, title: Finding an instructor's courses uses an index }
-sampleFailure:
-  check: chosen-order
-  tried: Added Rafi at position 2, then Mitu at position 1
-  expected: Mitu, Rafi
-  got: Rafi, Mitu
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - What decides the order of rows when a query doesn't ask for one?

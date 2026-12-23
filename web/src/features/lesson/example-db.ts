@@ -1,4 +1,5 @@
 import type { PGlite, Results } from "@electric-sql/pglite";
+import { errorMessage, startPostgres, wipe } from "@/lib/postgres";
 
 export type QueryRows = { columns: string[]; rows: string[][] };
 
@@ -15,27 +16,11 @@ type Try = { sql: string; followUp?: string };
 let database: Promise<PGlite> | undefined;
 
 function openDatabase() {
-  database ??= import("@electric-sql/pglite")
-    .then(({ PGlite, types }) => {
-      // Show dates the way Postgres prints them, not as JavaScript dates.
-      const asText = (value: string) => value;
-      return PGlite.create({
-        parsers: {
-          [types.DATE]: asText,
-          [types.TIMESTAMP]: asText,
-          [types.TIMESTAMPTZ]: asText,
-        },
-      });
-    })
-    .catch((error) => {
-      database = undefined;
-      throw error;
-    });
+  database ??= startPostgres().catch((error) => {
+    database = undefined;
+    throw error;
+  });
   return database;
-}
-
-function message(error: unknown) {
-  return error instanceof Error ? error.message : String(error);
 }
 
 function toRows(result: Results<Record<string, unknown>>): QueryRows {
@@ -50,20 +35,13 @@ function toRows(result: Results<Record<string, unknown>>): QueryRows {
   };
 }
 
-const WIPE = `
-  ROLLBACK;
-  RESET ALL;
-  DROP SCHEMA public CASCADE;
-  CREATE SCHEMA public;
-`;
-
 let lastRun: Promise<unknown> = Promise.resolve();
 
 /** Gives each run an empty database. Runs wait their turn, because they share it. */
 function withCleanDatabase<T>(use: (db: PGlite) => Promise<T>) {
   const run = lastRun.then(async () => {
     const db = await openDatabase();
-    await db.exec(WIPE);
+    await wipe(db);
     return use(db);
   });
   lastRun = run.catch(() => {});
@@ -78,7 +56,11 @@ async function setUp(db: PGlite, { schema, seed }: Setup) {
     try {
       await db.exec(sql);
     } catch (error) {
-      return { status: "setup_failed", step, error: message(error) } as const;
+      return {
+        status: "setup_failed",
+        step,
+        error: errorMessage(error),
+      } as const;
     }
   }
   return null;
@@ -103,7 +85,7 @@ export function runTry(setup: Setup, attempt: Try): Promise<TryResult> {
         changed: result.affectedRows ?? null,
       };
     } catch (error) {
-      return { status: "rejected", error: message(error) };
+      return { status: "rejected", error: errorMessage(error) };
     }
   });
 }

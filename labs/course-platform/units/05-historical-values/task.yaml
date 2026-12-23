@@ -61,11 +61,6 @@ checks:
   - { id: free, title: A free course can be enrolled in }
   - { id: no-negative, title: A price below zero is rejected }
   - { id: keep-sold, title: A course someone bought can't be deleted }
-sampleFailure:
-  check: price-kept
-  tried: Nadia enrolled at 40.00, then the price went up to 55.00
-  expected: "40.00"
-  got: "55.00"
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - When does the price Nadia paid stop being the course's price?

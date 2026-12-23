@@ -52,11 +52,6 @@ checks:
   - { id: rewatch, title: Watching again doesn't undo completed }
   - { id: skip-ahead, title: A lesson can be completed without watching }
   - { id: keeps-place, title: Completing a lesson keeps the student's place }
-sampleFailure:
-  check: rewatch
-  tried: Completed the lesson, then saved a place at 30 seconds
-  expected: completed is true
-  got: completed is false
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - Can either operation be sure that a row is already there?

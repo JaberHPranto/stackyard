@@ -6,7 +6,7 @@ import { runTry } from "@/features/lesson/example-db";
 import { labSchema, lessonSchema, taskSchema } from "./schema";
 
 const LAB = path.join(import.meta.dirname, "../../../../labs/course-platform");
-/** YAML 1.1 is what Python's parser speaks, and the runner is Python. */
+/** YAML 1.1 is what Python's parser speaks, so Python tools can read labs too. */
 const parseLikePython = (text: string) => parse(text, { version: "1.1" });
 const read = (file: string) => readFileSync(path.join(LAB, file), "utf8");
 const lab = labSchema.parse(parse(read("lab.yaml")));

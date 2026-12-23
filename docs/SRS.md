@@ -158,7 +158,7 @@ There are no streaks, coins or daily goals. Lesson text and SQL use normal fonts
 
 ## Architecture
 
-The API never runs submitted SQL. It queues a run, and a worker carries it out in a sandbox.
+**Changed on 23 December 2026:** units 1 to 7 are checked in the browser, by PGlite in a web worker. They need no API, queue or Docker. The rest of this section is the plan for units 8 and 9, whose load tests are too big for a browser. It will be simplified when they are built.
 
 *Diagram: Your SQL only runs inside a disposable sandbox (platform architecture · version 1)*
 
@@ -172,7 +172,7 @@ Lab Postgres · Holds the submitted schema · and the seeded data\
 Load generator · pgbench for database labs, · k6 for HTTP labs later\
 Later services · Redis and Kafka, only in · labs that need them
 
-- **Worked examples run in the browser.** They use PGlite, a build of Postgres for the browser, so they need no sandbox and work offline. Task submissions always go to the worker.
+- **Worked examples run in the browser.** They use PGlite, a build of Postgres for the browser, so they need no sandbox and work offline. Task checks for units 1 to 7 do the same.
 - **Queue in Postgres.** The worker claims runs with `FOR UPDATE SKIP LOCKED`. This avoids another service, and it’s a pattern worth learning by hand.
 - **Safe retries.** A run that dies halfway can be claimed again. Results are stored once per run and check.
 - **Live progress.** The API streams run events to the page with server-sent events.
@@ -258,7 +258,7 @@ Unit 9’s number comes from the brief: 20,000 students watching at once, each s
 
 ## Build order
 
-1. **Runner.** A command that starts Postgres in Docker, applies a schema and runs the checks for unit 3. No UI.
+1. **Checks.** Run a submission against Postgres and report each check. Done, in the browser.
 2. **One full unit.** Unit 3 on a page: lesson, worked example, warm-up, task and live results.
 3. **Units 1 to 7.** The remaining design units, with saved attempts and progress.
 4. **Load.** Seeding, load tests, query plans, and units 8 and 9.
@@ -268,8 +268,8 @@ Step 2 is the decision point. If learning unit 3 this way doesn’t feel better 
 
 ### Who builds what
 
-- **By hand:** the runner, worker, queue and app schema, because they are the backend practice.
-- **By a coding agent:** the UI, lesson drafts, checks, seed data and sample solutions. It must not describe hidden files in its summaries.
+- **By hand:** the task in every unit, because that is the learning.
+- **By a coding agent:** the app, runner, lesson drafts, checks, seed data and sample solutions. It must not describe hidden files in its summaries.
 - **Before a unit is used:** a script confirms that the sample solution passes and that several deliberately wrong ones fail.
 
 ## Open questions

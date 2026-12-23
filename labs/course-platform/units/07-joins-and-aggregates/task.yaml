@@ -81,11 +81,6 @@ checks:
   - { id: only-mine, title: Other students' lessons aren't counted }
   - { id: no-lessons, title: A course with no lessons shows 0 and no error }
   - { id: empty-course, title: A course with no students is listed with 0 }
-sampleFailure:
-  check: not-started
-  tried: Enrolled Nadia in a course with 3 lessons, then opened My courses
-  expected: "1 course, at 0%"
-  got: No courses
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - Which rows must be in the result even when nothing matches them?

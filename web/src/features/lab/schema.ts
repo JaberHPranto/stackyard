@@ -206,41 +206,30 @@ export const lessonSchema = z.object({
   sources,
 });
 
-export const taskSchema = z
-  .object({
-    title: z.string(),
-    brief: z.string(),
-    operations: z.array(
-      z.object({
-        name: z.string(),
-        params: z.array(z.string()),
-        summary: z.string(),
-      }),
-    ),
-    checks: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
-    /** Early units hand over part of the answer. Replaces the generated comments. */
-    starter: z
-      .object({ schema: z.string(), operations: z.string() })
-      .partial()
-      .default({}),
-    /** What the sample runner shows as a failed check, until the real one exists. */
-    sampleFailure: z.object({
-      check: z.string(),
-      tried: z.string(),
-      expected: z.string(),
-      got: z.string(),
+export const taskSchema = z.object({
+  title: z.string(),
+  brief: z.string(),
+  operations: z.array(
+    z.object({
+      name: z.string(),
+      params: z.array(z.string()),
+      summary: z.string(),
     }),
-    hints: z.tuple([z.string(), z.string(), z.string()]),
-    card: z.string(),
-    reflection: z.object({
-      questions: z.array(z.string()).min(1),
-      closing: z.string(),
-      next: z.string(),
-    }),
-  })
-  .refine((t) => t.checks.some((check) => check.id === t.sampleFailure.check), {
-    error: "sampleFailure.check must be the id of a check",
-  });
+  ),
+  checks: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
+  /** Early units hand over part of the answer. Replaces the generated comments. */
+  starter: z
+    .object({ schema: z.string(), operations: z.string() })
+    .partial()
+    .default({}),
+  hints: z.tuple([z.string(), z.string(), z.string()]),
+  card: z.string(),
+  reflection: z.object({
+    questions: z.array(z.string()).min(1),
+    closing: z.string(),
+    next: z.string(),
+  }),
+});
 
 export const labSchema = z
   .object({
