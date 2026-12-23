@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { runTry } from "@/features/lesson/example-db";
-import { labSchema, lessonSchema, taskSchema } from "./schema";
+import { labSchema, lessonSchema, reviewSchema, taskSchema } from "./schema";
 
 const LAB = path.join(import.meta.dirname, "../../../../labs/course-platform");
 /** YAML 1.1 is what Python's parser speaks, so Python tools can read labs too. */
@@ -22,7 +22,18 @@ describe("lab content", () => {
   const written = lab.units.filter((unit) =>
     existsSync(path.join(LAB, "units", unit.slug)),
   );
-  describe.each(written)("$slug", ({ slug }) => {
+  describe.each(written.filter((unit) => unit.review))("$slug", ({ slug }) => {
+    it.each([
+      ["review.yaml", reviewSchema],
+      ["task.yaml", taskSchema],
+    ])("has a valid %s", (file, schema) => {
+      const text = read(`units/${slug}/${file}`);
+      expect(() => schema.parse(parse(text))).not.toThrow();
+      expect(parseLikePython(text)).toEqual(parse(text));
+    });
+  });
+
+  describe.each(written.filter((unit) => !unit.review))("$slug", ({ slug }) => {
     const lesson = lessonSchema.parse(parse(read(`units/${slug}/lesson.yaml`)));
     const sql = read(`units/${slug}/example.sql`);
 

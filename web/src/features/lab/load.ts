@@ -4,7 +4,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
-import { type LabUnit, labSchema, lessonSchema, taskSchema } from "./schema";
+import {
+  type LabUnit,
+  labSchema,
+  lessonSchema,
+  reviewSchema,
+  taskSchema,
+} from "./schema";
 
 const LAB_DIR = path.join(
   process.env.LABS_DIR ?? path.join(process.cwd(), "..", "labs"),
@@ -38,10 +44,13 @@ export async function loadUnit(slug: string) {
   if (!unit?.available) return null;
 
   const dir = path.join(LAB_DIR, "units", unit.slug);
-  const [lesson, exampleSql, task] = await Promise.all([
-    readYaml(path.join(dir, "lesson.yaml"), lessonSchema),
-    readFile(path.join(dir, "example.sql"), "utf8"),
-    readYaml(path.join(dir, "task.yaml"), taskSchema),
-  ]);
-  return { unit, unitCount: units.length, lesson, exampleSql, task };
+  const task = await readYaml(path.join(dir, "task.yaml"), taskSchema);
+  const base = { unit, unitCount: units.length, task };
+  if (unit.review) {
+    const review = await readYaml(path.join(dir, "review.yaml"), reviewSchema);
+    return { ...base, review, lesson: null };
+  }
+  const lesson = await readYaml(path.join(dir, "lesson.yaml"), lessonSchema);
+  const exampleSql = await readFile(path.join(dir, "example.sql"), "utf8");
+  return { ...base, review: lesson, lesson: { ...lesson, exampleSql } };
 }

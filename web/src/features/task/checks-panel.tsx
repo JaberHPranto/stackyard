@@ -59,7 +59,7 @@ export function ChecksPanel({ unit, checks, run, progress, card }: Props) {
       className="flex min-w-0 flex-[1.25_1_340px] flex-col gap-4"
     >
       <div aria-live="polite">
-        <div aria-hidden="true" className="flex gap-2.5">
+        <div aria-hidden="true" className="flex flex-wrap gap-2.5">
           {rows.map((row) => (
             <Sprite
               key={row.id}

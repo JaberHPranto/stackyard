@@ -39,8 +39,8 @@ Do these in order.
 
 | Unit | You can... | Needs | Based on | Status |
 | --- | --- | --- | --- | --- |
-| 8. Indexes and query plans | read a plan, find the slow step and fix it | 7 | Docs [14.1](https://www.postgresql.org/docs/current/using-explain.html), and [Use The Index, Luke](https://use-the-index-luke.com/) | Planned |
-| 9. Write load and batching | handle more writes, and say what you risk | 6, 8 | Docs [14.4](https://www.postgresql.org/docs/current/populate.html), [28.4](https://www.postgresql.org/docs/current/wal-async-commit.html) | Planned |
+| 8. Indexes and query plans | read a plan, find the slow step and fix it | 7 | Docs [14.1](https://www.postgresql.org/docs/current/using-explain.html), [11.3](https://www.postgresql.org/docs/17/indexes-multicolumn.html), [11.4](https://www.postgresql.org/docs/current/indexes-ordering.html), [11.7](https://www.postgresql.org/docs/current/indexes-expressional.html) | Ready |
+| 9. Write load and batching | handle more writes, and say what you risk | 6, 8 | Docs [14.4](https://www.postgresql.org/docs/current/populate.html), [28.4](https://www.postgresql.org/docs/current/wal-async-commit.html), [66.7](https://www.postgresql.org/docs/current/storage-hot.html), [INSERT](https://www.postgresql.org/docs/current/sql-insert.html), [SELECT, DISTINCT ON](https://www.postgresql.org/docs/current/sql-select.html) | Ready |
 
 **Extra depth for units 8 and 9:** [*The Internals of PostgreSQL*](https://www.interdb.jp/pg/) by Hironobu Suzuki. Chapter 3 covers query processing, and chapter 9 covers write-ahead logging. It's free to read, but all rights are reserved, so units link to it and never copy its text or figures.
 
@@ -48,7 +48,7 @@ Do these in order.
 
 | Unit | You can... | Needs | Based on | Status |
 | --- | --- | --- | --- | --- |
-| 10. Review | design a database from a blank page | 1 to 9 | Units 1 to 9 | Planned |
+| 10. Review | design a database from a blank page | 1 to 9 | Units 1 to 9 | Ready |
 
 ### Lectures to go with it
 
@@ -67,7 +67,7 @@ Optional. The app doesn't need these, because it checks your SQL in the browser.
 
 | Exercise | You learn |
 | --- | --- |
-| `runner/sandbox.py` | Containers, readiness, clean-up. Units 8 and 9 will use it |
+| `runner/sandbox.py` | Containers, readiness, clean-up. |
 | [`runner/schema.py`](build/02-apply-schema.md) | Translating errors, transactions |
 
 SQL injection and job queues are worth learning too. They'll be lessons with examples, not parts of Stackyard to build.

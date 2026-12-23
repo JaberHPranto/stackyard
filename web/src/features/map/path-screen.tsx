@@ -5,7 +5,7 @@ import { LabHeader } from "@/components/lab-header";
 import { PixelLink } from "@/components/pixel-button";
 import type { MapUnit } from "@/features/lab/load";
 import type { Lab } from "@/features/lab/schema";
-import { STAGES, stageHref } from "@/features/lab/stages";
+import { stageHref, stagesFor } from "@/features/lab/stages";
 import type { UnitProgress } from "@/features/progress/progress";
 import { Stars } from "@/features/progress/stars";
 import { useAllProgress } from "@/features/progress/store";
@@ -53,7 +53,9 @@ function UnitRow({
   unit: MapUnit;
   progress: UnitProgress | undefined;
 }) {
-  const stage = STAGES.find((s) => s.id === progress?.stage) ?? STAGES[0];
+  const stages = stagesFor(unit);
+  const stage = stages.find((s) => s.id === progress?.stage) ?? stages[0];
+  if (!stage) return null;
   return (
     <li className="flex flex-wrap items-center gap-x-8 gap-y-4 border-white/10 border-t py-5">
       <div className="min-w-0 flex-[1_1_420px] max-sm:flex-[1_1_100%]">
@@ -64,7 +66,7 @@ function UnitRow({
         <p className="text-base text-soft leading-[25px]">{unit.outcome}</p>
         {unit.available && (
           <ul className="mt-1 flex flex-wrap gap-x-5">
-            {STAGES.map((s) => (
+            {stages.map((s) => (
               <li key={s.id}>
                 <Link
                   href={stageHref(unit.slug, s.id)}

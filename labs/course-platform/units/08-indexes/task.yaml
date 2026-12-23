@@ -1,0 +1,78 @@
+title: Continue watching
+brief: "The owner says: \"Continue watching has become slow, and so has signing in. Students type their email in any case, and that has to keep working.\" The platform now has 20,000 students and 200,000 rows of progress. Both queries are correct, so the answer is in the tables."
+operations:
+  - name: recent_lessons
+    params: [student_id]
+    summary: Returns title and updated_at of the student's 10 latest lessons, newest first. Done for you, but slow
+  - name: find_student
+    params: [email]
+    summary: Returns the student's id and name, whatever case the email is typed in. Done for you, but slow
+starter:
+  schema: |
+    CREATE TABLE student (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name  text NOT NULL,
+      email text NOT NULL UNIQUE
+    );
+
+    CREATE TABLE lesson (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    CREATE TABLE lesson_progress (
+      student_id bigint NOT NULL REFERENCES student (id),
+      lesson_id  bigint NOT NULL REFERENCES lesson (id),
+      seconds    integer NOT NULL,
+      updated_at timestamptz NOT NULL,
+      PRIMARY KEY (lesson_id, student_id)
+    );
+
+    -- What do these tables need, so that nothing reads every row?
+    -- lesson_progress is written all day, so it can have
+    -- two indexes at most. The primary key is one of them.
+  operations: |
+    -- These are correct. You can change them, but you don't have to.
+
+    -- recent_lessons
+    SELECT l.title, p.updated_at
+    FROM lesson_progress p
+    JOIN lesson l ON l.id = p.lesson_id
+    WHERE p.student_id = :student_id
+    ORDER BY p.updated_at DESC
+    LIMIT 10;
+
+    -- find_student
+    SELECT id, name
+    FROM student
+    WHERE lower(email) = lower(:email);
+checks:
+  - { id: right-lessons, title: The 10 latest lessons still come back, newest first }
+  - { id: any-case, title: An email is found in any case }
+  - { id: fast-lessons, title: Recent lessons reads 60 pages or fewer }
+  - { id: fast-email, title: Finding an email reads 10 pages or fewer }
+  - { id: few-indexes, title: Lesson progress has at most two indexes }
+boss:
+  name: The Full Scan
+  art: snail
+  scene: A worried beaver faces a giant snail with a data table for a shell
+  beatenScene: A proud beaver beside the beaten snail, its shell cracked
+  measure: Pages read to show 10 recent lessons
+  start: 1484
+  target: 60
+  goal: Get it to 60 pages or fewer to win
+  move: It reads all 200,000 rows to find 10. Give it a way to skip the rest.
+  beaten: It jumps straight to the student's latest lessons now, and stops after 10.
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - In each query, which column is matched, and which one is sorted?
+  - Rina's newest 10 in the example is the same question as recent lessons. And how did that shop find an email in any case?
+  - Add an index on the student and then the time, and one on the lowercase email. Leave the primary key as it is, so lesson_progress has two.
+card: A sorted copy of two columns. Match on the first, and read the second in order.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - You chose an order for the columns in your index. What would happen if you swapped them?
+    - "Now the cost. The owner asks for a page listing everyone who watched one lesson, newest first. You already have two indexes. Would you add a third?"
+  closing: "Here's how I weigh it: an index is paid for on every write and earned back on some reads. This table is written every few seconds by every student watching. I'd first ask how often that page is opened. Once a day, a slow page is fine. All day long, a third index is worth it, and I'd check whether an old one can go."
+  next: Next, you'll meet the other side of that cost, thousands of writes a second.

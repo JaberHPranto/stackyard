@@ -63,6 +63,9 @@ async function setUp(db: PGlite, { schema, seed }: Setup) {
       } as const;
     }
   }
+  // Large examples are read for their query plans. Without this, the first
+  // read of each page would also pay for tidying up after the insert.
+  await db.exec("VACUUM");
   return null;
 }
 
@@ -72,6 +75,8 @@ export function runTry(setup: Setup, attempt: Try): Promise<TryResult> {
     const failure = await setUp(db, setup);
     if (failure) return failure;
     try {
+      // The first plan also counts looking up the tables, so show the second.
+      if (/^EXPLAIN/i.test(attempt.sql)) await db.query(attempt.sql);
       const result = await db.query<Record<string, unknown>>(attempt.sql);
       if (result.fields.length > 0) {
         return { status: "accepted", rows: toRows(result), changed: null };

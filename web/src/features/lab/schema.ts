@@ -200,10 +200,34 @@ export const lessonSchema = z.object({
   concept,
   example,
   warmUp: z.object({
-    reference: z.string(),
+    /** SQL from the example, to look at while answering. */
+    reference: z.string().optional(),
     questions: z.array(question).min(1),
   }),
   sources,
+});
+
+/** What a review unit has in place of a lesson. */
+export const reviewSchema = lessonSchema.pick({
+  recap: true,
+  warmUp: true,
+  sources: true,
+});
+
+const boss = z.object({
+  name: z.string(),
+  art: z.enum(["snail", "flood"]),
+  /** What each picture shows, for people who can't see it. */
+  scene: z.string(),
+  beatenScene: z.string(),
+  /** Names the number that the checks measure. */
+  measure: z.string(),
+  /** What the starter scores. Tested by checks.test.ts. */
+  start: z.int().positive(),
+  target: z.int().positive(),
+  goal: z.string(),
+  move: z.string(),
+  beaten: z.string(),
 });
 
 export const taskSchema = z.object({
@@ -217,6 +241,7 @@ export const taskSchema = z.object({
     }),
   ),
   checks: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
+  boss: boss.optional(),
   /** Early units hand over part of the answer. Replaces the generated comments. */
   starter: z
     .object({ schema: z.string(), operations: z.string() })
@@ -245,6 +270,8 @@ export const labSchema = z
           outcome: z.string(),
           summary: z.string(),
           boss: z.boolean().default(false),
+          /** Has review.yaml and a task, with no lesson or example. */
+          review: z.boolean().default(false),
           card: z
             .object({
               name: z.string(),
@@ -256,6 +283,9 @@ export const labSchema = z
                 "receipt",
                 "arrows",
                 "bars",
+                "lens",
+                "crate",
+                "flag",
               ]),
             })
             .optional(),
@@ -273,6 +303,7 @@ export const labSchema = z
 
 export type Cell = z.output<typeof cell>;
 export type Lesson = z.output<typeof lessonSchema>;
+export type Boss = z.output<typeof boss>;
 export type Concept = z.output<typeof concept>;
 export type Sources = z.output<typeof sources>;
 export type Task = z.output<typeof taskSchema>;

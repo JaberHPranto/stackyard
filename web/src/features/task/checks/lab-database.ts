@@ -48,6 +48,37 @@ export class LabDatabase {
     }
   }
 
+  /** Brings counts up to date and tidies new rows, as Postgres does in time. */
+  async settle() {
+    await this.db.exec("VACUUM ANALYZE");
+  }
+
+  /** How many 8 kB pages an operation reads, over all its statements. */
+  async pagesRead(name: string, values: Record<string, Value>) {
+    // The first call reports any mistake in the usual way.
+    await this.run(name, values);
+    let pages = 0;
+    for (const { sql, params } of this.statements(name)) {
+      const { rows } = await this.db.query<{ "QUERY PLAN": [{ Plan: Row }] }>(
+        `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${sql}`,
+        bind(name, params, values),
+      );
+      const plan = rows[0]?.["QUERY PLAN"][0].Plan;
+      pages +=
+        Number(plan?.["Shared Hit Blocks"]) +
+        Number(plan?.["Shared Read Blocks"]);
+    }
+    return pages;
+  }
+
+  /** Goes up by one for each transaction that changes something. */
+  async commitCount() {
+    const [row] = await this.query(
+      "SELECT pg_snapshot_xmax(pg_current_snapshot())::text AS n",
+    );
+    return Number(row?.n);
+  }
+
   /** Runs the checks' own SQL against tables the starter provides. */
   async query(sql: string, values: Value[] = []): Promise<Row[]> {
     try {
@@ -97,30 +128,39 @@ export class LabDatabase {
     return total;
   }
 
-  private async call(name: string, values: Record<string, Value>) {
+  private statements(name: string) {
     const statements = this.operations.get(name) ?? [];
     if (statements.length === 0) {
       throw new CheckStopped(`${name} is still empty in operations.sql.`);
     }
+    return statements;
+  }
+
+  private async call(name: string, values: Record<string, Value>) {
+    const statements = this.statements(name);
     return this.db.transaction(async (tx) => {
       let rows: Row[] = [];
       for (const { sql, params } of statements) {
-        const inOrder = params.map((param) => {
-          const value = values[param];
-          if (value === undefined) {
-            const known = Object.keys(values).map((key) => `:${key}`);
-            throw new CheckStopped(
-              `${name} uses :${param}, but ${known.length ? `it can only use ${known.join(", ")}` : "it's given no values"}.`,
-            );
-          }
-          // As text, so Postgres decides what it means for the column's type.
-          return value === null ? null : String(value);
-        });
-        rows = (await tx.query<Row>(sql, inOrder)).rows;
+        rows = (await tx.query<Row>(sql, bind(name, params, values))).rows;
       }
       return rows;
     });
   }
+}
+
+/** Puts the values in the order the statement uses them. */
+function bind(name: string, params: string[], values: Record<string, Value>) {
+  return params.map((param) => {
+    const value = values[param];
+    if (value === undefined) {
+      const known = Object.keys(values).map((key) => `:${key}`);
+      throw new CheckStopped(
+        `${name} uses :${param}, but ${known.length ? `it can only use ${known.join(", ")}` : "it's given no values"}.`,
+      );
+    }
+    // As text, so Postgres decides what it means for the column's type.
+    return value === null ? null : String(value);
+  });
 }
 
 /** Reads a column, or tells the learner that the operation didn't return it. */

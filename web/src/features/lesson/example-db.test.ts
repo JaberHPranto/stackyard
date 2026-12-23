@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+import { lessonSchema } from "@/features/lab/schema";
 import { checkSetup, runTry } from "./example-db";
 
 const seed = "INSERT INTO pair VALUES (1, 1);";
@@ -56,5 +60,37 @@ describe("checkSetup", () => {
       await checkSetup({ schema: "CREATE TABLE other (a int)", seed }),
     ).toMatchObject({ step: "seed" });
     expect(await checkSetup({ schema: guarded, seed })).toBeNull();
+  });
+});
+
+describe("the page counts in unit 8", () => {
+  const unit = path.join(
+    import.meta.dirname,
+    "../../../../labs/course-platform/units/08-indexes",
+  );
+  const sql = readFileSync(path.join(unit, "example.sql"), "utf8");
+  const lesson = readFileSync(path.join(unit, "lesson.yaml"), "utf8");
+
+  it.each([
+    [
+      "CREATE INDEX orders_customer_time_idx ON orders (customer_id, placed_at);",
+      "",
+      736,
+    ],
+    ["(customer_id, placed_at)", "(customer_id)", 102],
+    ["", "", 13],
+  ])("%s becomes %s", async (from, to, pages) => {
+    const attempt = lessonSchema.parse(parse(lesson)).example.tries[0];
+    if (!attempt) throw new Error("The first try shows the newest orders");
+    const result = await runTry(
+      { schema: sql.replace(from, to), seed: "" },
+      attempt,
+    );
+    const plan =
+      result.status === "accepted" ? result.rows?.rows.join("\n") : "";
+    const buffers = /Buffers: (.*)/.exec(plan ?? "")?.[1] ?? "";
+    const counts = buffers.matchAll(/(?:hit|read)=(\d+)/g);
+    expect([...counts].reduce((sum, [, n]) => sum + Number(n), 0)).toBe(pages);
+    expect(lesson).toContain(`${pages} pages`);
   });
 });

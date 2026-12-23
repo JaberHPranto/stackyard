@@ -1,0 +1,57 @@
+title: The badminton club
+brief: "The owner says: \"Members join with a name and an email, and no two share an email. We have a few courts, each with its own price per hour. Members book a court for one hour, always starting on the hour. We've had two people turn up for the same court, and that must never happen again. People can cancel. Then the hour is free for anyone, but I want to keep the cancelled booking. When I raise a price, old bookings keep theirs. And I want to see how much each court earned, even the ones nobody books.\""
+operations:
+  - name: add_member
+    params: [name, email]
+    summary: Saves a new member
+  - name: find_member
+    params: [email]
+    summary: Returns the member's id and name
+  - name: add_court
+    params: [name, price]
+    summary: Saves a new court, with its price per hour
+  - name: list_courts
+    params: []
+    summary: Returns every court's id, name and price
+  - name: change_price
+    params: [court_id, price]
+    summary: Sets a court's price from now on
+  - name: book
+    params: [member_id, court_id, starts_at]
+    summary: Books a court for one hour, at today's price
+  - name: cancel_booking
+    params: [booking_id]
+    summary: Cancels a booking, and keeps it
+  - name: member_bookings
+    params: [member_id]
+    summary: Returns id, court, starts_at, price_paid and cancelled for all their bookings, latest start first. court is its name, and cancelled is true or false
+  - name: court_report
+    params: []
+    summary: Returns court, hours and earned for every court, highest earned first. Cancelled bookings don't count
+starter:
+  schema: |
+    -- A blank page. Read the owner's words again, then decide
+    -- what to remember and what must never happen.
+checks:
+  - { id: one-email, title: Two members can't share an email }
+  - { id: double-booking, title: One court can't be booked twice for the same hour }
+  - { id: on-the-hour, title: A booking at half past is rejected }
+  - { id: real-member, title: A booking needs a real member and a real court }
+  - { id: cancel, title: "A cancelled hour can be booked again, and the old booking is kept" }
+  - { id: price-kept, title: Raising a price doesn't change old bookings }
+  - { id: newest-first, title: "A member sees only their own bookings, latest first" }
+  - { id: report, title: "The report counts every court, and leaves out cancelled bookings" }
+# In order: a question, a pointer to an earlier unit, then the approach.
+hints:
+  - Which things exist on their own, and which one links two of them at a certain time?
+  - "Three earlier tasks fit here: leaving and coming back in unit 4, the price paid in unit 5, and counting courses with no students in unit 7."
+  - Make member, court and booking. A booking has its own id, both foreign keys, a start, a price paid and a time it was cancelled. Make court and start unique only while it isn't cancelled, and check that the start is on the hour.
+card: You started with an owner's words and ended with a database that keeps its promises.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - Pick the rule in your design you'd fight hardest to keep. What goes wrong without it?
+    - The club has grown to a million bookings. Which index would you add first, and which operation is it for?
+    - "Now a change. The owner wants bookings of any length, starting at any minute. Which part of your design breaks?"
+  closing: "Here's how I weigh it: the unique rule on court and start is the heart of this design, because it settles the race between two members. It only works while every booking is one hour, on the hour. For any length you'd store a range of time, and ask Postgres to refuse ranges that overlap. The link below shows how. Knowing where a design stops working is as useful as the design."
+  next: You've finished the lab. You can design a database, protect it, and make it fast.

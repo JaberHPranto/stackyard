@@ -5,7 +5,6 @@ import { useState } from "react";
 import { LazySqlEditor } from "@/components/lazy-sql-editor";
 import { PixelButton } from "@/components/pixel-button";
 import type { LabUnit, Task } from "@/features/lab/schema";
-import { stageHref } from "@/features/lab/stages";
 import type { Draft } from "@/features/progress/progress";
 import {
   useProgress,
@@ -13,11 +12,18 @@ import {
   useUnitProgress,
 } from "@/features/progress/store";
 import { cn } from "@/lib/cn";
+import { BossBattle } from "./boss-battle";
 import { ChecksPanel, type RunState } from "./checks-panel";
 import { HintPanel } from "./hint-panel";
 import { runChecks } from "./runner";
 
-type Props = { unit: string; task: Task; card: LabUnit["card"] };
+type Props = {
+  unit: string;
+  task: Task;
+  card: LabUnit["card"];
+  /** Where to look something up again. */
+  lookUp: { label: string; href: string };
+};
 
 const FILES = ["schema", "operations"] as const satisfies Array<keyof Draft>;
 
@@ -35,12 +41,14 @@ function starterFor(task: Task): Draft {
   };
 }
 
-export function TaskStage({ unit, task, card }: Props) {
+export function TaskStage({ unit, task, card, lookUp }: Props) {
   const ready = useProgressReady();
   const progress = useUnitProgress(unit);
   const update = useProgress((state) => state.update);
   const [file, setFile] = useState<keyof Draft>("schema");
   const [run, setRun] = useState<RunState>({ status: "idle", attempt: 0 });
+  // Kept while the next run is going, so the boss doesn't recover in between.
+  const [bossScore, setBossScore] = useState<number | null>(null);
 
   const starter = starterFor(task);
   const draft: Draft = {
@@ -58,6 +66,9 @@ export function TaskStage({ unit, task, card }: Props) {
         ...draft,
       });
       setRun({ status: "done", attempt, result });
+      if (result.status === "finished") {
+        setBossScore(result.bossScore ?? null);
+      }
       const passed =
         result.status === "finished" &&
         result.checks.every((check) => !check.failure);
@@ -72,6 +83,7 @@ export function TaskStage({ unit, task, card }: Props) {
 
   return (
     <main className="flex flex-wrap items-stretch gap-9 px-6 py-10 sm:px-9">
+      {task.boss && <BossBattle boss={task.boss} score={bossScore} />}
       <section
         aria-label="Task"
         className="flex min-w-0 max-w-[560px] flex-[1_1_300px] flex-col gap-6"
@@ -96,10 +108,10 @@ export function TaskStage({ unit, task, card }: Props) {
           </ul>
         </div>
         <Link
-          href={stageHref(unit, "example")}
+          href={lookUp.href}
           className="inline-flex min-h-11 items-center self-start font-semibold text-learn"
         >
-          Reopen the lesson
+          {lookUp.label}
         </Link>
         <HintPanel
           hints={task.hints}

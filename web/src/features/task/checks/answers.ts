@@ -599,6 +599,350 @@ GROUP BY c.id, c.title ORDER BY students DESC;`,
   ],
 };
 
+const indexes: UnitAnswers = {
+  right: {
+    "like the lesson": {
+      schema: `
+CREATE TABLE student (id ${ID}, name text NOT NULL, email text NOT NULL UNIQUE);
+CREATE TABLE lesson (id ${ID}, title text NOT NULL);
+CREATE TABLE lesson_progress (
+  student_id bigint NOT NULL REFERENCES student (id),
+  lesson_id bigint NOT NULL REFERENCES lesson (id),
+  seconds integer NOT NULL,
+  updated_at timestamptz NOT NULL,
+  PRIMARY KEY (lesson_id, student_id)
+);
+CREATE INDEX ON lesson_progress (student_id, updated_at);
+CREATE INDEX ON student (lower(email));`,
+      operations: `
+-- recent_lessons
+SELECT l.title, p.updated_at FROM lesson_progress p JOIN lesson l ON l.id = p.lesson_id
+WHERE p.student_id = :student_id ORDER BY p.updated_at DESC LIMIT 10;
+-- find_student
+SELECT id, name FROM student WHERE lower(email) = lower(:email);`,
+    },
+    "a unique lowercase email, and everything in the index": {
+      schema: `
+CREATE TABLE student (id ${ID}, name text NOT NULL, email text NOT NULL);
+CREATE UNIQUE INDEX ON student (lower(email)) INCLUDE (id, name);
+CREATE TABLE lesson (id ${ID}, title text NOT NULL);
+CREATE TABLE lesson_progress (
+  student_id bigint NOT NULL REFERENCES student (id),
+  lesson_id bigint NOT NULL REFERENCES lesson (id),
+  seconds integer NOT NULL,
+  updated_at timestamptz NOT NULL,
+  PRIMARY KEY (student_id, lesson_id)
+);
+CREATE INDEX ON lesson_progress (student_id, updated_at DESC) INCLUDE (lesson_id);`,
+      operations: `
+-- recent_lessons
+WITH latest AS (
+  SELECT lesson_id, updated_at FROM lesson_progress
+  WHERE student_id = :student_id ORDER BY updated_at DESC LIMIT 10
+)
+SELECT l.title, latest.updated_at FROM latest JOIN lesson l ON l.id = latest.lesson_id
+ORDER BY latest.updated_at DESC;
+-- find_student
+SELECT id, name FROM student WHERE lower(email) = lower(:email);`,
+    },
+  },
+  wrong: [
+    [
+      "no index for the student",
+      "fast-lessons",
+      "CREATE INDEX ON lesson_progress (student_id, updated_at);",
+      "",
+    ],
+    [
+      "indexes the student only",
+      "fast-lessons",
+      "(student_id, updated_at)",
+      "(student_id)",
+    ],
+    [
+      "puts the time first",
+      "fast-lessons",
+      "(student_id, updated_at)",
+      "(updated_at, student_id)",
+    ],
+    [
+      "indexes the email as typed",
+      "fast-email",
+      "student (lower(email))",
+      "student (email)",
+    ],
+    [
+      "breaks other cases to be fast",
+      "any-case",
+      "lower(email) = lower(:email)",
+      "email = :email",
+    ],
+    ["oldest first", "right-lessons", "updated_at DESC", "updated_at"],
+    [
+      "an index for everything",
+      "few-indexes",
+      "CREATE INDEX ON student",
+      "CREATE INDEX ON lesson_progress (seconds); CREATE INDEX ON student",
+    ],
+  ],
+};
+
+const writeLoad: UnitAnswers = {
+  right: {
+    "like the lesson": {
+      schema: `${STUDENT}
+CREATE TABLE lesson (id ${ID}, title text NOT NULL);
+CREATE TABLE progress (
+  student_id bigint NOT NULL REFERENCES student (id),
+  lesson_id bigint NOT NULL REFERENCES lesson (id),
+  seconds integer NOT NULL CHECK (seconds >= 0),
+  sent_at timestamptz NOT NULL,
+  PRIMARY KEY (student_id, lesson_id)
+);`,
+      operations: `
+-- save_progress
+INSERT INTO progress (student_id, lesson_id, seconds, sent_at)
+VALUES (:student_id, :lesson_id, :seconds, :sent_at)
+ON CONFLICT (student_id, lesson_id) DO UPDATE
+SET seconds = EXCLUDED.seconds, sent_at = EXCLUDED.sent_at
+WHERE progress.sent_at < EXCLUDED.sent_at;
+-- get_progress
+SELECT seconds FROM progress WHERE student_id = :student_id AND lesson_id = :lesson_id;
+-- save_batch
+INSERT INTO progress (student_id, lesson_id, seconds, sent_at)
+SELECT DISTINCT ON (u.student_id, u.lesson_id) u.student_id, u.lesson_id, u.seconds, u.sent_at
+FROM jsonb_to_recordset(:updates)
+  AS u (student_id bigint, lesson_id bigint, seconds integer, sent_at timestamptz)
+JOIN student s ON s.id = u.student_id
+ORDER BY u.student_id, u.lesson_id, u.sent_at DESC
+ON CONFLICT (student_id, lesson_id) DO UPDATE
+SET seconds = EXCLUDED.seconds, sent_at = EXCLUDED.sent_at
+WHERE progress.sent_at < EXCLUDED.sent_at;
+-- end`,
+    },
+    "a window function and EXISTS": {
+      schema: `${STUDENT}
+CREATE TABLE lesson (id ${ID}, title text NOT NULL);
+CREATE TABLE progress (
+  student_id bigint NOT NULL REFERENCES student (id),
+  lesson_id bigint NOT NULL REFERENCES lesson (id),
+  seconds integer NOT NULL,
+  sent_at timestamptz NOT NULL,
+  PRIMARY KEY (student_id, lesson_id)
+) WITH (fillfactor = 70);`,
+      operations: `
+-- save_progress
+INSERT INTO progress VALUES (:student_id, :lesson_id, :seconds, :sent_at)
+ON CONFLICT (student_id, lesson_id) DO UPDATE
+SET seconds = EXCLUDED.seconds, sent_at = EXCLUDED.sent_at;
+-- get_progress
+SELECT seconds FROM progress WHERE student_id = :student_id AND lesson_id = :lesson_id;
+-- save_batch
+WITH ranked AS (
+  SELECT u.*, row_number() OVER (PARTITION BY student_id, lesson_id ORDER BY sent_at DESC) AS place
+  FROM json_to_recordset(:updates::json)
+    AS u (student_id bigint, lesson_id bigint, seconds integer, sent_at timestamptz)
+)
+INSERT INTO progress SELECT student_id, lesson_id, seconds, sent_at FROM ranked
+WHERE place = 1 AND EXISTS (SELECT 1 FROM student WHERE id = ranked.student_id)
+ON CONFLICT (student_id, lesson_id) DO UPDATE
+SET seconds = CASE WHEN EXCLUDED.sent_at > progress.sent_at THEN EXCLUDED.seconds ELSE progress.seconds END,
+    sent_at = greatest(EXCLUDED.sent_at, progress.sent_at);`,
+    },
+  },
+  wrong: [
+    [
+      "only saves the first",
+      "saves-all",
+      "ORDER BY u.student_id, u.lesson_id, u.sent_at DESC",
+      "ORDER BY u.student_id, u.lesson_id, u.sent_at DESC LIMIT 1",
+    ],
+    [
+      "doesn't remove duplicates",
+      "same-lesson",
+      "DISTINCT ON (u.student_id, u.lesson_id) ",
+      "",
+    ],
+    ["keeps the oldest", "same-lesson", "u.sent_at DESC", "u.sent_at"],
+    [
+      "one row for each student",
+      "same-lesson",
+      "DISTINCT ON (u.student_id, u.lesson_id)",
+      "DISTINCT ON (u.student_id)",
+    ],
+    [
+      "late lists win",
+      "late-list",
+      "WHERE progress.sent_at < EXCLUDED.sent_at;\n-- end",
+      "",
+    ],
+    [
+      "one deleted student stops the list",
+      "deleted-student",
+      "JOIN student s ON s.id = u.student_id",
+      "",
+    ],
+    [
+      "saves strangers by dropping the rule",
+      "deleted-student",
+      "JOIN student s ON s.id = u.student_id",
+      "LEFT JOIN student s ON s.id = u.student_id",
+    ],
+    [
+      "keeps the old index",
+      "cheap-saves",
+      "  PRIMARY KEY (student_id, lesson_id)\n);",
+      "  PRIMARY KEY (student_id, lesson_id)\n);\nCREATE INDEX ON progress (sent_at);",
+    ],
+  ],
+};
+
+const review: UnitAnswers = {
+  right: {
+    "a partial unique index": {
+      schema: `
+CREATE TABLE member (id ${ID}, name text NOT NULL, email text NOT NULL UNIQUE);
+CREATE TABLE court (id ${ID}, name text NOT NULL, price numeric(8, 2) NOT NULL CHECK (price >= 0));
+CREATE TABLE booking (
+  id ${ID},
+  member_id bigint NOT NULL REFERENCES member (id),
+  court_id bigint NOT NULL REFERENCES court (id),
+  starts_at timestamptz NOT NULL CHECK (extract(minute FROM starts_at) = 0 AND extract(second FROM starts_at) = 0),
+  price_paid numeric(8, 2) NOT NULL,
+  cancelled_at timestamptz
+);
+CREATE UNIQUE INDEX ON booking (court_id, starts_at) WHERE cancelled_at IS NULL;`,
+      operations: `
+-- add_member
+INSERT INTO member (name, email) VALUES (:name, :email);
+-- find_member
+SELECT id, name FROM member WHERE email = :email;
+-- add_court
+INSERT INTO court (name, price) VALUES (:name, :price);
+-- list_courts
+SELECT id, name, price FROM court;
+-- change_price
+UPDATE court SET price = :price WHERE id = :court_id;
+-- book
+INSERT INTO booking (member_id, court_id, starts_at, price_paid)
+SELECT :member_id, id, :starts_at, price FROM court WHERE id = :court_id;
+-- cancel_booking
+UPDATE booking SET cancelled_at = now() WHERE id = :booking_id AND cancelled_at IS NULL;
+-- member_bookings
+SELECT b.id, c.name AS court, b.starts_at, b.price_paid, b.cancelled_at IS NOT NULL AS cancelled
+FROM booking b JOIN court c ON c.id = b.court_id
+WHERE b.member_id = :member_id ORDER BY b.starts_at DESC;
+-- court_report
+SELECT c.name AS court, count(b.id) AS hours, coalesce(sum(b.price_paid), 0) AS earned
+FROM court c LEFT JOIN booking b ON b.court_id = c.id AND b.cancelled_at IS NULL
+GROUP BY c.id, c.name ORDER BY earned DESC;`,
+    },
+    "a day and an hour, with uuids": {
+      schema: `
+CREATE TABLE person (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, email text NOT NULL);
+CREATE UNIQUE INDEX ON person (lower(email));
+CREATE TABLE court (id serial PRIMARY KEY, name text NOT NULL UNIQUE, cents int NOT NULL);
+CREATE TABLE reservation (
+  id serial PRIMARY KEY,
+  who uuid NOT NULL REFERENCES person,
+  court int NOT NULL REFERENCES court,
+  starts_at timestamp NOT NULL CHECK (date_trunc('hour', starts_at) = starts_at),
+  cents int NOT NULL,
+  active boolean DEFAULT true CHECK (active),
+  UNIQUE (court, starts_at, active)
+);`,
+      operations: `
+-- add_member
+INSERT INTO person (name, email) VALUES (:name, :email);
+-- find_member
+SELECT id, name FROM person WHERE lower(email) = lower(:email);
+-- add_court
+INSERT INTO court (name, cents) VALUES (:name, :price::numeric * 100);
+-- list_courts
+SELECT id, name, cents / 100.0 AS price FROM court ORDER BY name;
+-- change_price
+UPDATE court SET cents = :price::numeric * 100 WHERE id = :court_id;
+-- book
+INSERT INTO reservation (who, court, starts_at, cents)
+VALUES (:member_id, :court_id, :starts_at, (SELECT cents FROM court WHERE id = :court_id));
+-- cancel_booking
+UPDATE reservation SET active = NULL WHERE id = :booking_id;
+-- member_bookings
+SELECT r.id, c.name AS court, r.starts_at, r.cents / 100.0 AS price_paid, r.active IS NULL AS cancelled
+FROM reservation r JOIN court c ON c.id = r.court WHERE r.who = :member_id ORDER BY r.starts_at DESC;
+-- court_report
+SELECT c.name AS court, count(r.active) AS hours,
+  coalesce(sum(r.cents) FILTER (WHERE r.active), 0) / 100.0 AS earned
+FROM court c LEFT JOIN reservation r ON r.court = c.id GROUP BY c.id ORDER BY 3 DESC;`,
+    },
+  },
+  wrong: [
+    ["emails can repeat", "one-email", "NOT NULL UNIQUE", "NOT NULL"],
+    [
+      "nothing stops a double booking",
+      "double-booking",
+      "CREATE UNIQUE INDEX",
+      "CREATE INDEX",
+    ],
+    [
+      "one booking an hour for the whole club",
+      "double-booking",
+      "(court_id, starts_at)",
+      "(starts_at)",
+    ],
+    [
+      "any minute will do",
+      "on-the-hour",
+      "CHECK (extract(minute FROM starts_at) = 0 AND extract(second FROM starts_at) = 0)",
+      "",
+    ],
+    ["no link to member", "real-member", "REFERENCES member (id)", ""],
+    [
+      "cancelled hours stay taken",
+      "cancel",
+      "(court_id, starts_at) WHERE cancelled_at IS NULL",
+      "(court_id, starts_at)",
+    ],
+    [
+      "cancelling deletes",
+      "cancel",
+      "UPDATE booking SET cancelled_at = now() WHERE id = :booking_id AND cancelled_at IS NULL",
+      "DELETE FROM booking WHERE id = :booking_id",
+    ],
+    [
+      "shows today's price",
+      "price-kept",
+      "b.price_paid, b",
+      "c.price AS price_paid, b",
+    ],
+    [
+      "first booked, first shown",
+      "newest-first",
+      "b.starts_at DESC",
+      "b.id DESC",
+    ],
+    [
+      "shows everyone's bookings",
+      "newest-first",
+      "WHERE b.member_id = :member_id",
+      "WHERE :member_id::bigint > 0",
+    ],
+    ["hides empty courts", "report", "LEFT JOIN", "JOIN"],
+    [
+      "counts cancelled hours",
+      "report",
+      "b.court_id = c.id AND b.cancelled_at IS NULL",
+      "b.court_id = c.id",
+    ],
+    [
+      "earned can be NULL",
+      "report",
+      "coalesce(sum(b.price_paid), 0)",
+      "sum(b.price_paid)",
+    ],
+  ],
+};
+
 export const ANSWERS: Record<string, UnitAnswers> = {
   "01-entities": entities,
   "02-one-to-many": oneToMany,
@@ -607,4 +951,7 @@ export const ANSWERS: Record<string, UnitAnswers> = {
   "05-historical-values": historicalValues,
   "06-upserts": upserts,
   "07-joins-and-aggregates": joins,
+  "08-indexes": indexes,
+  "09-write-load": writeLoad,
+  "10-review": review,
 };

@@ -1,0 +1,236 @@
+# Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Read a query plan and find the wasted work"
+  - "Choose an index that fits the question"
+  - "Know when an index won't help, and what it costs"
+
+# What to remember. Shown last.
+recap:
+  - "**`EXPLAIN (ANALYZE)` shows what Postgres really did.** Look for a big `Rows Removed by Filter` and a high `Buffers`."
+  - "**An index is a sorted copy of some columns.** Postgres can jump to a place in it and stop early."
+  - "**Put the column you match with `=` first, then the one you sort by.**"
+  - "**The query must ask for what the index holds.** An index on `lower(email)` only answers questions about `lower(email)`."
+  - "**Every index is updated on every insert.** Add one for a question people really ask."
+
+problem:
+  title: My orders is getting slow
+  body: "A shop has 100,000 orders. Rina is customer 42 and has placed 100 of them. My orders shows her 10 newest. It was instant last year, and now she waits."
+  table:
+    name: orders
+    columns: [id, customer_id, placed_at, total]
+    rows:
+      - ["99040", "41", 10 Mar 18:40, "45.00"]
+      - ["99041", "42", 10 Mar 18:41, "46.00"]
+      - ["99042", "43", 10 Mar 18:42, "47.00"]
+      - ["99043", "44", 10 Mar 18:43, "48.00"]
+  question: How would you make it fast?
+  prompt:
+    headline: Pick one and see what happens
+    body: Her orders are spread through the whole table, a few on each page. Try all three.
+  fixes:
+    - label: Only ask for 10 rows
+      name: what Postgres reads
+      columns: [step, rows]
+      rows:
+        - [Read every order, { value: "100,000", wrong: true }]
+        - [Sort hers by time, "100"]
+        - [Return the first, "10"]
+      headline: A shorter answer, but the same work
+      breaks:
+        - Postgres can't know which 10 are newest until it has looked at every order.
+        - It gets slower whenever anyone buys anything.
+    - label: Add an index on customer_id
+      name: what Postgres reads
+      columns: [step, rows]
+      rows:
+        - [Find hers with the index, "100"]
+        - [Fetch each one, { value: "100", wrong: true }]
+        - [Sort them and return, "10"]
+      headline: Much better, but it still reads too much
+      breaks:
+        - It skips everyone else's orders. But it fetches all 100 of hers to show 10.
+        - Your best customers get the slowest page.
+    - label: Add an index on every column
+      name: what one new order writes
+      columns: [write to, writes]
+      rows:
+        - [the orders table, "1"]
+        - [index on customer_id, { value: "1", wrong: true }]
+        - [index on placed_at, { value: "1", wrong: true }]
+        - [index on total, { value: "1", wrong: true }]
+      headline: Now every order costs more to save
+      breaks:
+        - Each index has to be updated for each new order.
+        - And none of them holds one customer's orders in order of time, which is the question.
+
+concept:
+  kind: walkthrough
+  title: A sorted list that points at rows
+  body: An **index** is a separate, sorted copy of some columns, with a pointer back to each row. Postgres can jump to the right place in it, and stop as soon as it has enough. The order of the columns decides which questions it can answer.
+  question: How does Postgres find her 10 newest?
+  help: A table is stored in **pages** of 8 kB. Fewer pages means less work. Step through each version.
+  scenarios:
+    - label: No index
+      steps:
+        - text: Reads the whole table, one page after another.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Seq Scan, "100,000", { value: "736", wrong: true }]] }
+        - text: Throws away 99,900 orders that aren't hers.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Seq Scan, "100,000", { value: "736", wrong: true }], [Filter, "100", "0"]] }
+        - text: Sorts what's left and keeps 10.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Seq Scan, "100,000", { value: "736", wrong: true }], [Filter, "100", "0"], [Sort and Limit, "10", "0"]] }
+      ending: { good: false, text: "736 pages for 10 rows. Twice as many orders would mean twice as many pages." }
+    - label: Index on customer_id
+      steps:
+        - text: Jumps to customer 42 in the index and finds 100 pointers.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Index, "100", "2"]] }
+        - text: Follows each pointer. Her orders are on 100 different pages.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Index, "100", "2"], [Fetch rows, "100", { value: "100", wrong: true }]] }
+        - text: Sorts them by time and keeps 10.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Index, "100", "2"], [Fetch rows, "100", { value: "100", wrong: true }], [Sort and Limit, "10", "0"]] }
+      ending: { good: false, text: "102 pages. Other customers no longer slow her down, but her own old orders do." }
+    - label: Index on customer_id, then placed_at
+      steps:
+        - text: Jumps to the end of customer 42's part of the index. That's her newest order.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Index, "1", "3"]] }
+        - text: Walks backwards, fetching each order, and stops after 10.
+          table: { name: work so far, columns: [step, rows, pages], rows: [[Index, "10", "3"], [Fetch rows, "10", "10"]] }
+      ending: { good: true, text: "13 pages, and nothing to sort. Her page stays fast however many orders she has." }
+  takeaway: Think of a phone book. It's sorted by surname, then first name. It finds every Khan quickly, but it's no help for finding every Rina.
+
+example:
+  title: Two questions, two indexes
+  body: "The shop asks two things all day: a customer's newest orders, and which customer has this email. Each index is shaped like its question. Press the buttons below to see the real plans."
+  tables:
+    - name: orders_customer_time_idx
+      highlight: true
+      columns: [customer_id, placed_at, points at order]
+      rows:
+        - ["41", 10 Mar 18:40, "99040"]
+        - ["42", 10 Mar 02:01, "98041"]
+        - ["42", 10 Mar 18:41, "99041"]
+        - ["43", 1 Jan 00:42, "42"]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: Matched column first, sorted column second
+      body: "`customer_id = 42` narrows it to one block of the index. Inside that block the rows are already in order of `placed_at`."
+      line: (customer_id, placed_at)
+    - title: One index covers both directions
+      body: Postgres can read an index backwards, so newest first doesn't need its own.
+      line: CREATE INDEX orders_customer_time_idx
+    - title: Index the expression you search by
+      body: People type emails in any case, so the query compares `lower(email)`. The index has to hold the same thing.
+      line: (lower(email))
+    - title: Postgres guesses before it runs
+      body: It chooses a plan from counts it keeps about each table. `ANALYZE` updates them. Postgres also does this by itself in the background, but not instantly after a big load.
+      line: ANALYZE customer, orders;
+    - title: There's no index on total
+      body: Nobody searches by it often. An index would slow down every new order to help a question that's rarely asked.
+      line: total       numeric(8, 2)
+  seed: |
+    SELECT 1;
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Open Rina's newest 10
+      sql: |
+        EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+        SELECT id, total FROM orders
+        WHERE customer_id = 42
+        ORDER BY placed_at DESC
+        LIMIT 10;
+      outcome: accepted
+      accepted: "Read it from the inside out. An `Index Scan` jumps to her orders, and `Limit` stops it after 10. `Buffers` is the number of pages read. Now change the index to `(customer_id)` and compare."
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Find orders of exactly 204
+      sql: |
+        EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+        SELECT id FROM orders
+        WHERE total = 204;
+      outcome: accepted
+      accepted: "With no index on `total`, you get a `Seq Scan`, which reads the whole table. `Rows Removed by Filter` counts the rows it read for nothing."
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Find Rina by email
+      sql: |
+        EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+        SELECT id FROM customer
+        WHERE lower(email) = lower('CUSTOMER42@example.com');
+      outcome: accepted
+      accepted: "`Index Cond` means the index did the matching. `Filter` would mean that rows were fetched first and checked afterwards."
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Forget lower()
+      sql: |
+        EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+        SELECT id FROM customer
+        WHERE email = 'Customer42@example.com';
+      outcome: accepted
+      accepted: "The index holds `lower(email)`, and this asks about `email`. They're different things to Postgres, so the index can't be used."
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Ask for most of the table
+      sql: |
+        EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+        SELECT id, total FROM orders
+        WHERE customer_id > 100;
+      outcome: accepted
+      accepted: "There's an index that starts with `customer_id`, and Postgres skips it on purpose. For 90% of the rows, reading the table in order is cheaper than jumping around. A `Seq Scan` isn't always a mistake."
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+
+warmUp:
+  reference: |
+    Seq Scan on orders (actual rows=100.00 loops=1)
+      Filter: (customer_id = 42)
+      Rows Removed by Filter: 99900
+      Buffers: shared hit=736
+  questions:
+    - prompt: What is this plan telling you?
+      options:
+        - label: It read 100 rows
+          why: That's how many it returned. Look at how many it removed.
+        - label: It read 100,000 rows and kept 100
+          why: 99,900 were read and thrown away. That's the work an index can save.
+          correct: true
+        - label: It used an index on customer_id
+          why: That would say `Index Scan` or `Bitmap Index Scan`, with an `Index Cond`.
+    - prompt: You often list one sensor's newest readings. Which index fits?
+      options:
+        - label: (read_at, sensor_id)
+          why: One sensor's readings would be spread through the whole index, in between everyone else's.
+        - label: (sensor_id, read_at)
+          why: One block for each sensor, already in order of time.
+          correct: true
+        - label: One on sensor_id and one on read_at
+          why: Neither holds one sensor's readings in order of time. You'd also pay for two on every insert.
+    - prompt: A table has 20 rows and an index. The plan says Seq Scan. What should you do?
+      options:
+        - label: Nothing
+          why: All 20 rows fit on one page. Reading it is the least Postgres can do.
+          correct: true
+        - label: Drop the index and create it again
+          why: Nothing is broken. How many pages do 20 rows need?
+        - label: Add another index
+          why: It would be ignored too, for the same reason.
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 14.1: Using EXPLAIN"
+      url: https://www.postgresql.org/docs/current/using-explain.html
+      note: Scans, filters, buffers, and why small tables are read whole.
+    - title: "PostgreSQL docs 11.4: Indexes and ORDER BY"
+      url: https://www.postgresql.org/docs/current/indexes-ordering.html
+      note: Reading an index in order, backwards, and stopping at LIMIT.
+    - title: "PostgreSQL docs 11.3: Multicolumn Indexes"
+      url: https://www.postgresql.org/docs/17/indexes-multicolumn.html
+      note: Why column order matters.
+    - title: "PostgreSQL docs 11.7: Indexes on Expressions"
+      url: https://www.postgresql.org/docs/current/indexes-expressional.html
+      note: The index on lower(email), and what it costs.
+  goDeeper:
+    read:
+      title: "Use The Index, Luke"
+      url: https://use-the-index-luke.com/
+      note: A free book about indexes, for developers. Start with "The Where Clause".
+    watch:
+      title: "CMU 15-445: course schedule and lectures"
+      url: https://15445.courses.cs.cmu.edu/fall2025/schedule.html
+      note: Lectures 8 and 9 show how an index works inside.

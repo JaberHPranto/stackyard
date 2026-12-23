@@ -7,7 +7,7 @@ import { type Task, taskSchema } from "@/features/lab/schema";
 import { startPostgres } from "@/lib/postgres";
 import type { Submission } from "../runner";
 import { ANSWERS } from "./answers";
-import { CHECKS, runSubmission } from "./run-submission";
+import { runSubmission, SUITES } from "./run-submission";
 
 const UNITS = path.join(
   import.meta.dirname,
@@ -34,7 +34,7 @@ async function failures(submission: Submission) {
   );
 }
 
-describe.each(Object.keys(CHECKS))("%s", (unit) => {
+describe.each(Object.keys(SUITES))("%s", (unit) => {
   const task = readTask(unit);
   const operationNames = task.operations.map((operation) => operation.name);
   const answers = ANSWERS[unit];
@@ -43,7 +43,7 @@ describe.each(Object.keys(CHECKS))("%s", (unit) => {
     failures({ unit, operationNames, ...answer });
 
   it("has a check for every line on the task page", () => {
-    expect(Object.keys(CHECKS[unit] ?? {})).toEqual(
+    expect(Object.keys(SUITES[unit]?.checks ?? {})).toEqual(
       task.checks.map((check) => check.id),
     );
   });
@@ -63,6 +63,22 @@ describe.each(Object.keys(CHECKS))("%s", (unit) => {
     expect(bad).not.toEqual(good);
     const found = await submit(bad);
     expect(found).toHaveProperty(check);
+  });
+
+  it.runIf(task.boss)("measures the boss", async () => {
+    const [good] = Object.values(answers.right);
+    const score = async (answer: typeof good) => {
+      const result = await runSubmission(db, {
+        unit,
+        operationNames,
+        schema: answer?.schema ?? "",
+        operations: answer?.operations ?? "",
+      });
+      return result.status === "finished" ? result.bossScore : result;
+    };
+    const { schema = "", operations = "" } = task.starter;
+    expect(await score({ schema, operations })).toBe(task.boss?.start);
+    expect(await score(good)).toBeLessThanOrEqual(task.boss?.target ?? 0);
   });
 
   const { schema, operations } = task.starter;

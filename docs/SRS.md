@@ -158,7 +158,7 @@ There are no streaks, coins or daily goals. Lesson text and SQL use normal fonts
 
 ## Architecture
 
-**Changed on 23 December 2026:** units 1 to 7 are checked in the browser, by PGlite in a web worker. They need no API, queue or Docker. The rest of this section is the plan for units 8 and 9, whose load tests are too big for a browser. It will be simplified when they are built.
+**Changed on 23 December 2026:** all of lab 1 is checked in the browser, by PGlite in a web worker. It needs no API, queue or Docker. Units 8 and 9 count pages and commits instead of measuring time, because a browser has no network or disk to wait for. The rest of this section is the original plan. Keep it for later labs that need real services, such as Redis or a queue.
 
 *Diagram: Your SQL only runs inside a disposable sandbox (platform architecture · version 1)*
 
@@ -172,7 +172,7 @@ Lab Postgres · Holds the submitted schema · and the seeded data\
 Load generator · pgbench for database labs, · k6 for HTTP labs later\
 Later services · Redis and Kafka, only in · labs that need them
 
-- **Worked examples run in the browser.** They use PGlite, a build of Postgres for the browser, so they need no sandbox and work offline. Task checks for units 1 to 7 do the same.
+- **Worked examples run in the browser.** They use PGlite, a build of Postgres for the browser, so they need no sandbox and work offline. Task checks do the same.
 - **Queue in Postgres.** The worker claims runs with `FOR UPDATE SKIP LOCKED`. This avoids another service, and it’s a pattern worth learning by hand.
 - **Safe retries.** A run that dies halfway can be claimed again. Results are stored once per run and check.
 - **Live progress.** The API streams run events to the page with server-sent events.
@@ -240,7 +240,7 @@ The numbers below are starting targets, to adjust once the runner exists.
 | 5 | Keeping historical values | Shop orders and product prices | The price paid stays the same after a price rise |
 | 6 | Upserts | Podcast playback position | Resume a lesson and mark it completed |
 | 7 | Joins and aggregates | Reading challenge progress | “My courses” with percent complete |
-| 8 | Indexes and query plans | Searching old orders | Make “My courses” fast on millions of rows |
+| 8 | Indexes and query plans | Searching old orders | Make “Continue watching” fast on 200,000 rows |
 | 9 | Write load and batching | Sensor readings | Handle 2,000 progress updates per second |
 | 10 | Review | None | Redesign a small booking database from a blank page |
 
@@ -261,7 +261,7 @@ Unit 9’s number comes from the brief: 20,000 students watching at once, each s
 1. **Checks.** Run a submission against Postgres and report each check. Done, in the browser.
 2. **One full unit.** Unit 3 on a page: lesson, worked example, warm-up, task and live results.
 3. **Units 1 to 7.** The remaining design units, with saved attempts and progress.
-4. **Load.** Seeding, load tests, query plans, and units 8 and 9.
+4. **Load.** Units 8 and 9, measured in pages and commits. Done, in the browser.
 5. **Coach and review.** Hints, reflections and unit 10.
 
 Step 2 is the decision point. If learning unit 3 this way doesn’t feel better than a video, change the format before writing more units.

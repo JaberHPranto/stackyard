@@ -22,6 +22,9 @@ const SIZES = {
   receipt: [16, 16],
   arrows: [16, 16],
   bars: [16, 16],
+  lens: [16, 16],
+  crate: [16, 16],
+  flag: [16, 16],
 } as const;
 
 type Props = {

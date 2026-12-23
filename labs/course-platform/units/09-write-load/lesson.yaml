@@ -1,0 +1,271 @@
+# Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Save many rows in one statement and one commit"
+  - "Handle duplicates and late arrivals inside a batch"
+  - "Say what you could lose, and decide if that's all right"
+
+# What to remember. Shown last.
+recap:
+  - "**A commit waits for the disk.** Many small commits wait many times, and one batch waits once."
+  - "**`jsonb_to_recordset` turns a list into rows**, so one statement can save all of it."
+  - "**`DISTINCT ON` keeps one row for each key.** An upsert refuses to change the same row twice."
+  - "**Compare times before you overwrite**, because batches can arrive out of order."
+  - "**One bad row stops the whole batch**, unless you leave it out."
+  - "**Batching trades a little safety for a lot of speed.** What waits in memory is lost if the app crashes."
+
+problem:
+  title: 500 sensors, one database
+  body: "A building has 500 sensors, and each sends its temperature every second. The app keeps the latest one for each. It's falling behind, and readings are piling up."
+  table:
+    name: latest_reading
+    columns: [sensor, celsius, read_at]
+    rows:
+      - [Roof, "21.7", "10:00:02"]
+      - [Cellar, "12.0", "10:00:01"]
+  question: How would you keep up?
+  prompt:
+    headline: Pick one and see what happens
+    body: "By default Postgres only says \"saved\" once the change is on disk. That wait is usually the slowest part of a small write. Try all three."
+  fixes:
+    - label: Save each one as it arrives
+      name: one second of work
+      columns: [what, how many]
+      rows:
+        - [readings, "500"]
+        - [statements sent, { value: "500", wrong: true }]
+        - [waits for the disk, { value: "500", wrong: true }]
+      headline: This is what falls behind
+      breaks:
+        - Each reading is its own commit, and each commit waits for the disk.
+        - If one wait takes 2 ms, 500 of them fill the whole second.
+    - label: Save once an hour
+      name: held in memory
+      columns: [what, how many]
+      rows:
+        - [readings, { value: "up to 1,800,000", wrong: true }]
+        - [waits for the disk, "1"]
+      headline: Fast, until the app restarts
+      breaks:
+        - Readings that aren't saved yet are gone if the app crashes.
+        - For that hour, everyone looking at the database sees old temperatures.
+    - label: Tell Postgres not to wait
+      name: one second of work
+      columns: [what, how many]
+      rows:
+        - [readings, "500"]
+        - [statements sent, { value: "500", wrong: true }]
+        - [waits for the disk, "0"]
+      headline: It helps, but you still send 500 statements
+      breaks:
+        - "With `synchronous_commit = off`, Postgres answers before the change is on disk. A crash can lose the last moments, though it never corrupts the rest."
+        - "That's a fair choice for some data. But the app still makes 500 trips to the database."
+
+concept:
+  kind: walkthrough
+  title: Let them share one trip
+  body: A **batch** collects changes for a short time, then saves them together. One statement carries every row, and one commit makes them all safe. The disk doesn't have to be faster. It just has to be asked less often.
+  question: What does one second cost?
+  help: Three readings arrive. Step through both versions, then see what can go wrong inside a batch.
+  scenarios:
+    - label: One at a time
+      steps:
+        - text: Saves Roof, then waits for the disk.
+          table: { name: cost so far, columns: [readings saved, statements, waits], rows: [["1", "1", { value: "1", wrong: true }]] }
+        - text: Saves Cellar, then waits again.
+          table: { name: cost so far, columns: [readings saved, statements, waits], rows: [["2", "2", { value: "2", wrong: true }]] }
+        - text: Saves Garage, then waits again.
+          table: { name: cost so far, columns: [readings saved, statements, waits], rows: [["3", "3", { value: "3", wrong: true }]] }
+      ending: { good: false, text: "The cost grows with every reading. At some rate, it can't keep up." }
+    - label: One batch
+      steps:
+        - text: Roof, Cellar and Garage arrive. The app holds them for up to a second.
+          table: { name: cost so far, columns: [readings held, statements, waits], rows: [["3", "0", "0"]] }
+        - text: Sends all three in one statement, then waits once.
+          table: { name: cost so far, columns: [readings saved, statements, waits], rows: [["3", "1", "1"]] }
+      ending: { good: true, text: "Three readings or three thousand, it's one trip. The price is that up to a second of readings is only in memory." }
+    - label: A batch with Roof twice
+      steps:
+        - text: Roof sends 21.5 and then 21.7 within the same second.
+          table: { name: batch, columns: [sensor, celsius, read_at], rows: [[Roof, "21.5", "10:00:01"], [Roof, "21.7", "10:00:02"]] }
+        - text: The upsert would have to change Roof twice. Postgres refuses the whole statement.
+          table: { name: batch, columns: [sensor, celsius, read_at], rows: [[Roof, { value: "21.5", wrong: true }, "10:00:01"], [Roof, { value: "21.7", wrong: true }, "10:00:02"]] }
+        - text: So keep only the newest for each sensor, then upsert.
+          table: { name: batch, columns: [sensor, celsius, read_at], rows: [[Roof, "21.7", "10:00:02"]] }
+      ending: { good: true, text: "`DISTINCT ON` does this. It keeps the first row for each sensor, and `ORDER BY` decides which one is first." }
+  takeaway: Batching suits changes that arrive all the time, where losing a second is all right. It doesn't suit a payment.
+
+example:
+  title: One second of readings
+  body: Three readings go in as one list, and two are from the same sensor. One statement picks the newest for each, saves them, and ignores anything older than what's there.
+  tables:
+    - name: the list
+      columns: [sensor_id, celsius, read_at]
+      rows:
+        - ["1", "21.5", "10:00:01"]
+        - ["2", "12.0", "10:00:01"]
+        - ["1", "21.7", "10:00:02"]
+    - name: latest_reading
+      highlight: true
+      columns: [sensor_id, celsius, read_at]
+      rows:
+        - ["1", "21.7", "10:00:02"]
+        - ["2", "12.0", "10:00:01"]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: A list becomes rows
+      body: "`jsonb_to_recordset` reads the list as if it were a table. You name its columns and types in the `AS` part."
+      line: FROM jsonb_to_recordset(
+    - title: One row for each sensor
+      body: "`DISTINCT ON` keeps the first row it meets for each sensor and drops the rest."
+      line: DISTINCT ON (sensor_id)
+    - title: Newest first decides which one stays
+      body: "`DISTINCT ON` keeps the first, so sort the newest to the front. Without this, which reading you keep is up to chance."
+      line: ORDER BY sensor_id, read_at DESC
+    - title: Late news is ignored
+      body: If a slow batch arrives after a newer one, this condition is false and the row is left alone.
+      line: WHERE latest_reading.read_at < EXCLUDED.read_at
+    - title: No index on celsius or read_at
+      body: "Both change on every save, and an index on either would have to be updated each time. Leave indexes off columns that change all day, unless a real question needs one."
+      line: read_at   timestamptz NOT NULL
+  seed: |
+    INSERT INTO latest_reading (sensor_id, celsius, read_at) VALUES (3, 15.5, '2026-12-01 10:00:05');
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Send the next second
+      sql: |
+        INSERT INTO latest_reading (sensor_id, celsius, read_at)
+        SELECT DISTINCT ON (sensor_id) sensor_id, celsius, read_at
+        FROM jsonb_to_recordset('[
+          {"sensor_id": 1, "celsius": 21.9, "read_at": "2026-12-01 10:00:08"},
+          {"sensor_id": 2, "celsius": 12.1, "read_at": "2026-12-01 10:00:08"},
+          {"sensor_id": 3, "celsius": 15.6, "read_at": "2026-12-01 10:00:08"}
+        ]') AS batch (sensor_id bigint, celsius numeric, read_at timestamptz)
+        ORDER BY sensor_id, read_at DESC
+        ON CONFLICT (sensor_id) DO UPDATE
+        SET celsius = EXCLUDED.celsius,
+            read_at = EXCLUDED.read_at
+        WHERE latest_reading.read_at < EXCLUDED.read_at;
+      followUp: SELECT * FROM latest_reading ORDER BY sensor_id;
+      outcome: accepted
+      accepted: Three rows changed by one statement, and one commit.
+      rejected: The statement doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Leave out DISTINCT ON
+      sql: |
+        INSERT INTO latest_reading (sensor_id, celsius, read_at)
+        SELECT sensor_id, celsius, read_at
+        FROM jsonb_to_recordset('[
+          {"sensor_id": 1, "celsius": 21.8, "read_at": "2026-12-01 10:00:08"},
+          {"sensor_id": 1, "celsius": 21.9, "read_at": "2026-12-01 10:00:09"}
+        ]') AS batch (sensor_id bigint, celsius numeric, read_at timestamptz)
+        ON CONFLICT (sensor_id) DO UPDATE
+        SET celsius = EXCLUDED.celsius,
+            read_at = EXCLUDED.read_at;
+      followUp: SELECT * FROM latest_reading ORDER BY sensor_id;
+      outcome: rejected
+      accepted: Your tables let it through. Check what's stored for sensor 1.
+      rejected: Both rows are for sensor 1. Postgres won't change one row twice in the same statement, because the result would depend on which came last.
+    - label: An old batch arrives late
+      sql: |
+        INSERT INTO latest_reading (sensor_id, celsius, read_at)
+        SELECT DISTINCT ON (sensor_id) sensor_id, celsius, read_at
+        FROM jsonb_to_recordset('[
+          {"sensor_id": 3, "celsius": 14.0, "read_at": "2026-12-01 10:00:03"}
+        ]') AS batch (sensor_id bigint, celsius numeric, read_at timestamptz)
+        ORDER BY sensor_id, read_at DESC
+        ON CONFLICT (sensor_id) DO UPDATE
+        SET celsius = EXCLUDED.celsius,
+            read_at = EXCLUDED.read_at
+        WHERE latest_reading.read_at < EXCLUDED.read_at;
+      followUp: SELECT * FROM latest_reading WHERE sensor_id = 3;
+      outcome: accepted
+      accepted: The Garage already has a reading from 10:00:05, so the one from 10:00:03 changes nothing.
+      rejected: The statement doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Include a sensor that doesn't exist
+      sql: |
+        INSERT INTO latest_reading (sensor_id, celsius, read_at)
+        SELECT DISTINCT ON (sensor_id) sensor_id, celsius, read_at
+        FROM jsonb_to_recordset('[
+          {"sensor_id": 1, "celsius": 21.9, "read_at": "2026-12-01 10:00:08"},
+          {"sensor_id": 99, "celsius": 3.0, "read_at": "2026-12-01 10:00:08"}
+        ]') AS batch (sensor_id bigint, celsius numeric, read_at timestamptz)
+        ORDER BY sensor_id, read_at DESC
+        ON CONFLICT (sensor_id) DO UPDATE
+        SET celsius = EXCLUDED.celsius,
+            read_at = EXCLUDED.read_at
+        WHERE latest_reading.read_at < EXCLUDED.read_at;
+      followUp: SELECT * FROM latest_reading ORDER BY sensor_id;
+      outcome: rejected
+      accepted: Nothing checked that sensor 99 is real, so it's stored too.
+      rejected: One statement is all or nothing, so sensor 1's good reading was lost as well. If that's too strict, join the list to `sensor` and save only the ones that exist.
+
+warmUp:
+  reference: |
+    INSERT INTO latest_reading
+      (sensor_id, celsius, read_at)
+    SELECT DISTINCT ON (sensor_id)
+      sensor_id, celsius, read_at
+    FROM jsonb_to_recordset('[...]')
+      AS batch (sensor_id bigint,
+                celsius numeric,
+                read_at timestamptz)
+    ORDER BY sensor_id, read_at DESC
+    ON CONFLICT (sensor_id) DO UPDATE
+    SET celsius = EXCLUDED.celsius,
+        read_at = EXCLUDED.read_at
+    WHERE latest_reading.read_at
+          < EXCLUDED.read_at;
+  questions:
+    - prompt: The app saves 500 readings in one statement, once a second. It crashes. What's lost?
+      options:
+        - label: Nothing, Postgres has them
+          why: Postgres only has what was sent. Where are the readings before that?
+        - label: Up to a second of readings
+          why: The ones the app was holding are gone. Everything it already sent and saw confirmed is safe.
+          correct: true
+        - label: Everything since the last backup
+          why: Saved batches survive the app crashing. They're in the database.
+    - prompt: You change the last sort to read_at, without DESC. What happens?
+      options:
+        - label: Each sensor keeps its oldest reading in the batch
+          why: "`DISTINCT ON` keeps the first row, and now the oldest comes first."
+          correct: true
+        - label: Postgres refuses the statement
+          why: It's valid SQL, so nothing warns you. That's what makes this mistake easy to miss.
+        - label: Nothing changes
+          why: The sort decides which row `DISTINCT ON` meets first.
+    - prompt: Which of these should not wait a second in memory?
+      options:
+        - label: A temperature reading
+          why: The next one arrives in a second anyway.
+        - label: How far someone has watched
+          why: Losing a second or two of a video is a small thing.
+        - label: A payment
+          why: Never say "paid" until it's safe on disk. Here the wait is worth it.
+          correct: true
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 14.4: Populating a Database"
+      url: https://www.postgresql.org/docs/current/populate.html
+      note: Why one commit for many rows is faster than many commits.
+    - title: "PostgreSQL docs 28.4: Asynchronous Commit"
+      url: https://www.postgresql.org/docs/current/wal-async-commit.html
+      note: What a commit waits for, and what can be lost if it doesn't.
+    - title: "PostgreSQL docs: INSERT, the ON CONFLICT clause"
+      url: https://www.postgresql.org/docs/current/sql-insert.html
+      note: Why one statement can't change a row twice.
+    - title: "PostgreSQL docs 66.7: Heap-Only Tuples"
+      url: https://www.postgresql.org/docs/current/storage-hot.html
+      note: Why an index on a column that changes makes updates cost more.
+  goDeeper:
+    read:
+      title: The Internals of PostgreSQL, chapter 9
+      url: https://www.interdb.jp/pg/pgsql09.html
+      note: What Postgres writes to disk when you commit. It goes deep, so take it slowly.
+    watch:
+      title: "CMU 15-445: course schedule and lectures"
+      url: https://15445.courses.cs.cmu.edu/fall2025/schedule.html
+      note: Lecture 21 is about database logging.
