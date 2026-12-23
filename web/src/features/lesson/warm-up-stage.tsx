@@ -109,11 +109,11 @@ export function WarmUpStage({ unit, warmUp }: Props) {
         </div>
 
         <aside
-          aria-label="The table in question"
+          aria-label="SQL from the example"
           className="pixel-frame m-1 min-w-0 flex-[1_1_400px] bg-panel [--frame:var(--color-line)] max-sm:flex-[1_1_100%]"
         >
           <h2 className="px-[22px] pt-4 font-pixel text-[26px] leading-7">
-            The table we're talking about
+            From the example
           </h2>
           <pre className="overflow-x-auto px-[22px] pt-3.5 pb-[22px] font-mono text-[13px] leading-[26px]">
             <SqlText sql={warmUp.reference} />
@@ -134,9 +134,9 @@ export function WarmUpStage({ unit, warmUp }: Props) {
           {answered === total ? (
             <PixelLink href={stageHref(unit, "task")}>Start the task</PixelLink>
           ) : (
-            reading && (
-              <PixelButton onClick={nextQuestion}>Next question</PixelButton>
-            )
+            <PixelButton onClick={nextQuestion} disabled={!reading}>
+              {reading ? "Next question" : "Pick an answer to continue"}
+            </PixelButton>
           )}
         </div>
       </StageFooter>
