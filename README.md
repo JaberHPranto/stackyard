@@ -4,7 +4,7 @@ A personal, local-first platform for learning backend, database and system desig
 
 ![The map: ten units on a pixel art island](docs/screens/0-map.png)
 
-**Status:** early build. The map and units 1 to 3 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
+**Status:** early build. The map and units 1 to 7 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
 
 ## Get started
 
@@ -37,7 +37,7 @@ To get the latest version later, run `git pull`, then `pnpm install` again in `w
 
 ## Use it
 
-Pick a unit on the map, or choose **List** at the top to see the whole course in order. Units 1 to 3 are written so far. Each has six stages, and you can move between them in any order from the bar at the top:
+Pick a unit on the map, or choose **List** at the top to see the whole course in order. Units 1 to 7 are written so far. Each has six stages, and you can move between them in any order from the bar at the top:
 
 | Stage | What you do |
 | --- | --- |
@@ -58,7 +58,7 @@ Each unit has three stars: one for passing the checks, one for passing without h
 
 - **Run checks shows sample results.** Your SQL is saved but not run, so only the explaining star can be earned.
 - **Chip's replies in Reflect are scripted.** They don't depend on what you write.
-- **Units 4 to 10** appear on the map but have no lessons.
+- **Units 8 to 10** appear on the map but have no lessons.
 
 ### Your progress
 

@@ -31,7 +31,9 @@ export function SortFacts({ concept }: Props) {
         className="min-w-0 flex-[1.3_1_520px] max-sm:flex-[1_1_100%]"
       >
         <PanelTitle>{concept.question}</PanelTitle>
-        <p className="mt-1.5 mb-[18px] text-base text-soft">{concept.help}</p>
+        <p className="mt-1.5 mb-[18px] text-base text-soft">
+          <RichText text={concept.help} />
+        </p>
         <div
           className="grid items-center gap-x-3 gap-y-4 p-1 sm:gap-x-[18px]"
           style={{
@@ -120,7 +122,9 @@ export function SortFacts({ concept }: Props) {
         <p className="mt-[22px] font-pixel text-[26px] text-task leading-7">
           {placed.length} of {facts.length} facts placed
         </p>
-        <p className="mt-1 text-soft">{concept.takeaway}</p>
+        <p className="mt-1 text-soft">
+          <RichText text={concept.takeaway} />
+        </p>
       </section>
     </div>
   );

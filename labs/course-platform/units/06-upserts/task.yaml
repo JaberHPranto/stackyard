@@ -1,0 +1,72 @@
+title: Carry on where you left off
+brief: "The owner says: \"The video player saves the student's place every few seconds, so they can carry on later. When they reach the end, mark the lesson as completed. If they watch it again, it must stay completed. And some people skip straight to 'Mark as complete' without watching.\""
+operations:
+  - name: add_student
+    params: [name]
+    summary: Saves a new student. Done for you
+  - name: add_lesson
+    params: [title]
+    summary: Saves a new lesson. Done for you
+  - name: save_progress
+    params: [student_id, lesson_id, seconds]
+    summary: Saves the student's place in a lesson
+  - name: complete_lesson
+    params: [student_id, lesson_id]
+    summary: Marks a lesson as completed
+  - name: get_progress
+    params: [student_id, lesson_id]
+    summary: Returns seconds and completed
+starter:
+  schema: |
+    CREATE TABLE student (
+      id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL
+    );
+
+    CREATE TABLE lesson (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    -- Now add a table for progress.
+  operations: |
+    -- add_student
+    INSERT INTO student (name) VALUES (:name);
+
+    -- add_lesson
+    INSERT INTO lesson (title) VALUES (:title);
+
+    -- save_progress
+    -- uses :student_id, :lesson_id, :seconds
+
+
+    -- complete_lesson
+    -- uses :student_id, :lesson_id
+
+
+    -- get_progress
+    -- uses :student_id, :lesson_id
+checks:
+  - { id: first-save, title: The first save is stored }
+  - { id: one-row, title: Saving again updates the same row }
+  - { id: rewatch, title: Watching again doesn't undo completed }
+  - { id: skip-ahead, title: A lesson can be completed without watching }
+  - { id: keeps-place, title: Completing a lesson keeps the student's place }
+sampleFailure:
+  check: rewatch
+  tried: Completed the lesson, then saved a place at 30 seconds
+  expected: completed is true
+  got: completed is false
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - Can either operation be sure that a row is already there?
+  - Karim listens again in the example. Which columns does that upsert change, and which one does it protect?
+  - Make both operations upserts on the student and lesson pair. Each one should only change its own column when the row exists. Give the other column a sensible starting value.
+card: One statement that inserts a row, or updates it if it's there.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - A student watches on two devices. The phone is at 600 seconds and the laptop is at 45. Which place should win, and does your design agree?
+    - "Now the cost. You keep only the latest place. The owner asks which part of a lesson students rewatch most. Can you answer?"
+  closing: "Here's how I weigh it: the latest save is a fair rule, and simple to explain. The furthest place sounds safer, but then nobody can go back on purpose. And keeping one row throws the history away. If you need it, store the events as well, and expect a much bigger table."
+  next: Next, you'll turn all those rows into one number, percent complete.

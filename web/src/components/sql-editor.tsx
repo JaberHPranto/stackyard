@@ -11,8 +11,8 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import CodeMirror from "@uiw/react-codemirror";
-import { useMemo } from "react";
+import CodeMirror, { type ReactCodeMirrorRef } from "@uiw/react-codemirror";
+import { useEffect, useMemo, useRef } from "react";
 
 const theme = EditorView.theme(
   {
@@ -91,6 +91,24 @@ export default function SqlEditor({
   markedText,
   minHeight,
 }: Props) {
+  const editor = useRef<ReactCodeMirrorRef>(null);
+  const lastMarked = useRef(markedText);
+
+  // Long SQL can hide the marked line. Follow it when the mark changes, but
+  // only where the reasons sit beside the editor and stay in view.
+  useEffect(() => {
+    if (markedText === lastMarked.current) return;
+    lastMarked.current = markedText;
+    const view = editor.current?.view;
+    if (!view || !markedText) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const at = view.state.doc.toString().indexOf(markedText);
+    if (at < 0) return;
+    view.dispatch({
+      effects: EditorView.scrollIntoView(at, { y: "nearest", yMargin: 160 }),
+    });
+  }, [markedText]);
+
   const extensions = useMemo(
     () => [
       sql({ dialect: PostgreSQL, upperCaseKeywords: true }),
@@ -102,6 +120,7 @@ export default function SqlEditor({
   );
   return (
     <CodeMirror
+      ref={editor}
       value={value}
       onChange={onChange}
       theme={theme}

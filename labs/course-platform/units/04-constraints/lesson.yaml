@@ -1,0 +1,215 @@
+# Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Spot when a check in your code isn't enough"
+  - "Write a rule that covers only some rows"
+  - "Limit what a column will accept"
+
+# What to remember. Shown last.
+recap:
+  - "**Two requests can both check, and both see nothing.** Only the database sees every write."
+  - "**A unique index with `WHERE` covers only some rows.** It allows many old registrations, but one active."
+  - "**`CHECK` limits what a value can be**, and can compare columns in the same row."
+  - "**A `CHECK` lets empty values through.** Add `NOT NULL` when the fact is required."
+  - "**Keep the check in your app too.** It gives a kinder message, but it isn't the rule."
+
+problem:
+  title: One click, two seats
+  body: Rina taps Register for Dam Day. Her phone is slow, so she taps again. Now she has two registrations, and someone else has no seat.
+  table:
+    name: registration
+    columns: [id, event_id, person]
+    rows:
+      - ["1", "1", Karim]
+      - ["2", "1", Rina]
+      - ["3", "1", { value: Rina, wrong: true }]
+  question: How would you stop the second one?
+  prompt:
+    headline: Pick one and see what happens
+    body: Two requests reach your server almost together. Try all three.
+  fixes:
+    - label: Look for her first, then insert
+      columns: [id, event_id, person]
+      rows:
+        - ["1", "1", Karim]
+        - ["2", "1", { value: Rina, wrong: true }]
+        - ["3", "1", { value: Rina, wrong: true }]
+      headline: Both requests looked at the same moment
+      breaks:
+        - Neither had saved yet, so both found nothing and both inserted.
+        - It passes every test you run by hand, then fails on a busy day.
+    - label: Disable the button after one tap
+      columns: [id, event_id, person]
+      rows:
+        - ["1", "1", Karim]
+        - ["2", "1", { value: Rina (phone), wrong: true }]
+        - ["3", "1", { value: Rina (laptop), wrong: true }]
+      headline: She has two devices
+      breaks:
+        - It only stops that one button on that one page.
+        - A second tab, another device or an automatic retry still gets through.
+    - label: Delete duplicates every night
+      columns: [id, event_id, person]
+      rows:
+        - ["1", "1", Karim]
+        - ["2", "1", Rina]
+      headline: The harm is already done
+      breaks:
+        - Until midnight, a seat was taken and someone was turned away.
+        - She got two confirmations. Which one did you just delete?
+
+concept:
+  kind: walkthrough
+  title: Let the database be the judge
+  body: Your app can run many copies at once, and they can't see each other. The database sees every write. A rule kept there is called a **constraint**, and nothing gets past it.
+  question: What happens when she taps twice?
+  help: Step through both versions.
+  scenarios:
+    - label: The app looks first
+      steps:
+        - actor: First tap
+          text: "Is Rina registered? No."
+          table: { name: registration, columns: [id, person], rows: [["1", Karim]] }
+        - actor: Second tap
+          text: "Is Rina registered? No. The first tap hasn't saved yet."
+          table: { name: registration, columns: [id, person], rows: [["1", Karim]] }
+        - actor: First tap
+          text: Saves the registration.
+          table: { name: registration, columns: [id, person], rows: [["1", Karim], ["2", Rina]] }
+        - actor: Second tap
+          text: It already looked, so it saves too.
+          table: { name: registration, columns: [id, person], rows: [["1", Karim], ["2", { value: Rina, wrong: true }], ["3", { value: Rina, wrong: true }]] }
+      ending: { good: false, text: "Two seats. Neither request did anything wrong. The gap between looking and saving is the problem." }
+    - label: The database decides
+      steps:
+        - actor: First tap
+          text: Saves the registration.
+          table: { name: registration, columns: [id, person], rows: [["1", Karim], ["2", Rina]] }
+        - actor: Second tap
+          text: Tries to save. Postgres finds an active one and refuses.
+          table: { name: registration, columns: [id, person], rows: [["1", Karim], ["2", Rina]] }
+        - actor: Your app
+          text: "Catches the error and shows \"You're already registered\"."
+          table: { name: registration, columns: [id, person], rows: [["1", Karim], ["2", Rina]] }
+      ending: { good: true, text: "One seat. There's no gap, because looking and saving are one step." }
+  takeaway: You still handle the error in your app. But if you forget, the worst that happens is an ugly message, not a lost seat.
+
+example:
+  title: One active registration each
+  body: People can cancel and come back later, and the old registration is kept. So the rule isn't "one per person". It's "one **active** per person".
+  tables:
+    - name: registration
+      highlight: true
+      columns: [id, event_id, person_id, seats, registered_at, cancelled_at]
+      rows:
+        - ["1", "1", "1", "2", "2026-11-01", "NULL"]
+        - ["2", "1", "2", "1", "2026-11-02", "2026-11-05"]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: Only active registrations must be unique
+      body: This index skips rows that don't match its `WHERE`. A person can have many cancelled registrations for an event, but only one active.
+      line: WHERE cancelled_at IS NULL
+    - title: Cancelling keeps the row
+      body: "`cancelled_at` is empty while the registration is active. Filling it in ends it, and you can still see who cancelled and when."
+      line: cancelled_at  timestamptz
+    - title: Nobody books 50 seats
+      body: "`CHECK` refuses any row where the test is false. The rule now holds for your app, your admin page and anyone typing SQL."
+      line: CHECK (seats BETWEEN 1 AND 4)
+    - title: You can't cancel before you register
+      body: A `CHECK` can compare two columns of one row. When `cancelled_at` is empty the answer is unknown, and a `CHECK` allows that.
+      line: CHECK (cancelled_at >= registered_at)
+    - title: The time fills itself in
+      body: "`DEFAULT` is used when an insert leaves the column out."
+      line: DEFAULT now()
+  seed: |
+    INSERT INTO event (title) VALUES ('Dam Day'), ('Log Fair');
+    INSERT INTO person (name) VALUES ('Rina'), ('Karim');
+    INSERT INTO registration (event_id, person_id, seats, registered_at, cancelled_at) VALUES
+      (1, 1, 2, '2026-11-01', NULL),
+      (1, 2, 1, '2026-11-02', '2026-11-05');
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Register Rina a second time
+      sql: INSERT INTO registration (event_id, person_id, seats) VALUES (1, 1, 1);
+      followUp: SELECT id, person_id, seats, cancelled_at FROM registration ORDER BY id;
+      outcome: rejected
+      accepted: She has two active registrations. Nothing in your tables stops it any more.
+      rejected: She already has an active registration for Dam Day, so the unique index refused.
+    - label: Karim cancelled. Register him again
+      sql: INSERT INTO registration (event_id, person_id, seats) VALUES (1, 2, 1);
+      followUp: SELECT id, person_id, seats, cancelled_at FROM registration WHERE person_id = 2 ORDER BY id;
+      outcome: accepted
+      accepted: His old registration is still there, and he has one active one. A plain `UNIQUE` on both columns would have refused him.
+      rejected: Your rule counts his cancelled registration too. He can never come back.
+    - label: Cancel Rina's registration
+      sql: |
+        UPDATE registration
+        SET cancelled_at = now()
+        WHERE event_id = 1 AND person_id = 1 AND cancelled_at IS NULL;
+      followUp: SELECT id, person_id, cancelled_at IS NULL AS active FROM registration ORDER BY id;
+      outcome: accepted
+      accepted: The row stays, but it isn't active. The last condition makes sure you only end the active one.
+      rejected: The query doesn't match your tables any more. Reset the example to get the original names back.
+    - label: Book 50 seats
+      sql: INSERT INTO registration (event_id, person_id, seats) VALUES (2, 1, 50);
+      followUp: SELECT id, event_id, person_id, seats FROM registration ORDER BY id;
+      outcome: rejected
+      accepted: One person now holds 50 seats. A `CHECK` on `seats` would have stopped it.
+      rejected: The `CHECK` allows 1 to 4, so Postgres refused.
+
+warmUp:
+  reference: |
+    CREATE TABLE registration (
+      ...
+      seats        smallint NOT NULL
+                   CHECK (seats BETWEEN 1 AND 4),
+      cancelled_at timestamptz
+    );
+
+    CREATE UNIQUE INDEX one_active_registration
+      ON registration (event_id, person_id)
+      WHERE cancelled_at IS NULL;
+  questions:
+    - prompt: Your app checks for a duplicate before every insert. Is the unique index still needed?
+      options:
+        - label: Yes, two requests can check at once
+          why: Both can look before either one saves. Only the database sees them in order.
+          correct: true
+        - label: No, that's the same check twice
+          why: They run at different moments. What can happen between looking and saving?
+        - label: Only if the app is slow
+          why: A slow app makes it more likely, but a fast one can still be unlucky.
+    - prompt: Rina has cancelled Dam Day three times. How many of those rows can the table hold?
+      options:
+        - label: One, because the pair must be unique
+          why: Look at the last line of the index. Which rows does it cover?
+        - label: None, cancelling deletes the row
+          why: Cancelling fills in `cancelled_at`. The row stays.
+        - label: All three
+          why: The index only covers rows where `cancelled_at` is empty, so it ignores all of these.
+          correct: true
+    - prompt: Take NOT NULL off seats, but keep the CHECK. Can someone save a row with no seats value?
+      options:
+        - label: No, NULL isn't between 1 and 4
+          why: It isn't outside the range either. The answer is "unknown", and `CHECK` only refuses "false".
+        - label: "Yes"
+          why: The test comes out as unknown, not false, so the `CHECK` lets it through. That's why you use both.
+          correct: true
+        - label: Postgres changes it to 1
+          why: Postgres never invents a value. Only a `DEFAULT` fills one in.
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 5.5: Constraints"
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html
+      note: CHECK, how it treats empty values, and unique rules.
+    - title: "PostgreSQL docs 11.8: Partial Indexes"
+      url: https://www.postgresql.org/docs/current/indexes-partial.html
+      note: Unique rules that cover only some rows.
+  goDeeper:
+    read:
+      title: Partial Indexes, from the PostgreSQL docs
+      url: https://www.postgresql.org/docs/current/indexes-partial.html
+      note: Jump to example 11.3. It allows many failed tests, but one success.

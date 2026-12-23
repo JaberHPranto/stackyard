@@ -22,7 +22,7 @@ problem:
     columns: [id, title, comment]
     rows:
       - ["1", Building a dam, Great photos!]
-      - ["2", Choosing a tree, Which saw?]
+      - ["2", Choosing a tree, "Which saw?"]
   question: Where would you put the new comment?
   prompt:
     headline: Pick one and see what happens
@@ -31,8 +31,8 @@ problem:
     - label: Add a comment_2 column
       columns: [id, title, comment, { value: comment_2, wrong: true }]
       rows:
-        - ["1", Building a dam, Great photos!, How long did it take?]
-        - ["2", Choosing a tree, Which saw?, { value: "NULL", wrong: true }]
+        - ["1", Building a dam, Great photos!, "How long did it take?"]
+        - ["2", Choosing a tree, "Which saw?", { value: "NULL", wrong: true }]
       headline: It works until the third comment
       breaks:
         - A popular post would need hundreds of columns, and most of them would sit empty.
@@ -41,8 +41,8 @@ problem:
       columns: [id, title, comment]
       rows:
         - ["1", Building a dam, Great photos!]
-        - ["2", Choosing a tree, Which saw?]
-        - [{ value: "3", wrong: true }, { value: Building a dam, wrong: true }, How long did it take?]
+        - ["2", Choosing a tree, "Which saw?"]
+        - [{ value: "3", wrong: true }, { value: Building a dam, wrong: true }, "How long did it take?"]
       headline: Now there are two dam posts
       breaks:
         - The title is stored twice. Fix a typo in one, and the other stays wrong.
@@ -52,8 +52,8 @@ problem:
       columns: [id, body, { value: post_title, wrong: true }]
       rows:
         - ["1", Great photos!, { value: Building a dam, wrong: true }]
-        - ["2", Which saw?, Choosing a tree]
-        - ["3", How long did it take?, { value: Building a dam, wrong: true }]
+        - ["2", "Which saw?", Choosing a tree]
+        - ["3", "How long did it take?", { value: Building a dam, wrong: true }]
       headline: So close
       breaks:
         - A table of their own is right. But rename the post, and its comments point at a title that's gone.
@@ -68,7 +68,7 @@ concept:
   child:
     table: comment
     column: body
-    items: [Great photos!, Which saw?, How long did it take?]
+    items: [Great photos!, "Which saw?", "How long did it take?"]
   parent:
     table: post
     column: title
@@ -86,7 +86,7 @@ example:
       rows: [["1", Building a dam], ["2", Choosing a tree]]
     - name: comment
       columns: [id, post_id, body]
-      rows: [["1", "1", Great photos!], ["2", "2", Which saw?], ["3", "1", How long did it take?]]
+      rows: [["1", "1", Great photos!], ["2", "2", "Which saw?"], ["3", "1", "How long did it take?"]]
     - name: photo
       highlight: true
       columns: [id, post_id, position, file]
@@ -186,7 +186,7 @@ warmUp:
           correct: true
     - prompt: Post 1 has a photo in position 1. Can post 2 have one there too?
       options:
-        - label: Yes
+        - label: "Yes"
           why: The rule covers the pair, and (2, 1) isn't the same pair as (1, 1).
           correct: true
         - label: No, position must be unique

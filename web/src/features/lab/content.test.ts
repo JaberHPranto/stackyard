@@ -6,6 +6,8 @@ import { runTry } from "@/features/lesson/example-db";
 import { labSchema, lessonSchema, taskSchema } from "./schema";
 
 const LAB = path.join(import.meta.dirname, "../../../../labs/course-platform");
+/** YAML 1.1 is what Python's parser speaks, and the runner is Python. */
+const parseLikePython = (text: string) => parse(text, { version: "1.1" });
 const read = (file: string) => readFileSync(path.join(LAB, file), "utf8");
 const lab = labSchema.parse(parse(read("lab.yaml")));
 
@@ -28,6 +30,13 @@ describe("lab content", () => {
       expect(() =>
         taskSchema.parse(parse(read(`units/${slug}/task.yaml`))),
       ).not.toThrow();
+    });
+
+    it("means the same thing to Python as to JavaScript", () => {
+      for (const file of ["lesson.yaml", "task.yaml"]) {
+        const text = read(`units/${slug}/${file}`);
+        expect(parseLikePython(text)).toEqual(parse(text));
+      }
     });
 
     it("explains lines that exist in the example", () => {

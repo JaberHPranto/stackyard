@@ -1,0 +1,224 @@
+# Text can use `code` and **bold**.
+
+# Each finishes "In this unit you'll learn to...". Shown first.
+goals:
+  - "Save something whether or not it's there already"
+  - "Do it in one statement, so two devices can't clash"
+  - "Decide which value wins when a row exists"
+
+# What to remember. Shown last.
+recap:
+  - "**An upsert is one statement that inserts or updates.** There's no gap for another device to get into."
+  - "**It needs a primary key or unique rule.** That's how Postgres knows the row exists."
+  - "**`EXCLUDED` is the row you tried to insert.** The table's name is the row that's already there."
+  - "**You decide what wins, column by column.** The newest place, but once finished, always finished."
+  - "**It's safe to repeat.** Sending the same save twice leaves the same row."
+
+problem:
+  title: Where was I?
+  body: A podcast player saves your place every 10 seconds, so you can carry on later. The first time there's no row yet. After that, there is.
+  table:
+    name: playback
+    columns: [listener, episode, seconds]
+    rows:
+      - [Rina, How dams work, "300"]
+  question: How would you save her place?
+  prompt:
+    headline: Pick one and see what happens
+    body: Rina listens on her phone and her laptop. Try all three.
+  fixes:
+    - label: Insert a new row every time
+      columns: [listener, episode, seconds]
+      rows:
+        - [Rina, How dams work, "300"]
+        - [Rina, How dams work, { value: "310", wrong: true }]
+        - [Rina, How dams work, { value: "320", wrong: true }]
+      headline: 360 rows for one hour
+      breaks:
+        - You only need the last one. Finding it gets slower with every row.
+        - The rows have no order of their own, so which one is last?
+    - label: Update her row
+      columns: [listener, episode, seconds]
+      rows:
+        - [Rina, How dams work, "310"]
+        - [Rina, { value: Tree talk, wrong: true }, { value: not saved, wrong: true }]
+      headline: New episodes are never saved
+      breaks:
+        - The first time, there's no row to update. Postgres changes 0 rows and reports no error.
+        - Nobody notices until Rina comes back and starts from zero.
+    - label: Look first, then insert or update
+      columns: [listener, episode, seconds]
+      rows:
+        - [Rina, Tree talk, "10"]
+        - [Rina, { value: Tree talk, wrong: true }, { value: "refused", wrong: true }]
+      headline: Her phone and laptop both looked
+      breaks:
+        - Both found nothing, so both tried to insert. The primary key refuses the second.
+        - It's the same gap as the double click in unit 4, and it takes two trips to the database.
+
+concept:
+  kind: walkthrough
+  title: Insert, or update if it's there
+  body: Postgres can do both in one statement, called an **upsert**. It tries to insert. If the row is already there, it updates that row, and nothing can happen in between.
+  question: What happens with two devices?
+  help: Rina starts Tree talk on her phone and laptop at once. Step through both versions.
+  scenarios:
+    - label: Look, then decide
+      steps:
+        - actor: Phone
+          text: "Is there a row for Tree talk? No."
+          table: { name: playback, columns: [episode, seconds], rows: [[How dams work, "300"]] }
+        - actor: Laptop
+          text: "Is there a row for Tree talk? No."
+          table: { name: playback, columns: [episode, seconds], rows: [[How dams work, "300"]] }
+        - actor: Phone
+          text: Inserts 10 seconds.
+          table: { name: playback, columns: [episode, seconds], rows: [[How dams work, "300"], [Tree talk, "10"]] }
+        - actor: Laptop
+          text: Tries to insert 15 seconds. The primary key refuses.
+          table: { name: playback, columns: [episode, seconds], rows: [[How dams work, "300"], [Tree talk, { value: "10", wrong: true }]] }
+      ending: { good: false, text: "The laptop's save is lost, and Rina may see an error for something she didn't do wrong." }
+    - label: One upsert
+      steps:
+        - actor: Phone
+          text: Upserts 10 seconds. There's no row, so it inserts.
+          table: { name: playback, columns: [episode, seconds], rows: [[How dams work, "300"], [Tree talk, "10"]] }
+        - actor: Laptop
+          text: Upserts 15 seconds. There's a row now, so it updates.
+          table: { name: playback, columns: [episode, seconds], rows: [[How dams work, "300"], [Tree talk, "15"]] }
+      ending: { good: true, text: "One row, and the latest place. Neither device had to know about the other." }
+  takeaway: The app sends the same statement every time. It doesn't need to know if this is the first save or the hundredth.
+
+example:
+  title: Saving her place
+  body: One row for each listener and episode. The same statement creates it the first time and updates it after that.
+  tables:
+    - name: playback
+      highlight: true
+      columns: [listener_id, episode_id, seconds, finished]
+      rows:
+        - ["1", "1", "300", "false"]
+        - ["2", "1", "1800", "true"]
+  # `line` is the text to highlight in the SQL while the reason is open.
+  reasons:
+    - title: One row for each pair
+      body: The primary key is what makes the second save a conflict. Without it, `ON CONFLICT` has nothing to go on.
+      line: PRIMARY KEY (listener_id, episode_id)
+    - title: Say which conflict you mean
+      body: These columns must match a primary key or unique rule. Any other mistake, such as an episode that doesn't exist, is still refused.
+      line: ON CONFLICT (listener_id, episode_id)
+    - title: The newest place wins
+      body: "`EXCLUDED` is the row you tried to insert. People skip back on purpose, so a smaller number is allowed to replace a bigger one."
+      line: EXCLUDED.seconds
+    - title: Finished stays finished
+      body: This compares the saved row with the new one. If either says finished, the answer is yes, so listening again doesn't undo it.
+      line: playback.finished OR
+    - title: No time before the start
+      body: The `CHECK` applies to both halves of an upsert, the insert and the update.
+      line: CHECK (seconds >= 0)
+  seed: |
+    INSERT INTO listener (name) VALUES ('Karim');
+    INSERT INTO episode (title) VALUES ('Tree talk');
+    INSERT INTO playback (listener_id, episode_id, seconds, finished) VALUES (2, 1, 1800, true);
+  # Each runs on a fresh copy of the learner's tables. `rejected` and `accepted`
+  # explain either outcome, because editing the SQL can change it.
+  tries:
+    - label: Rina listens on to 900
+      sql: |
+        INSERT INTO playback (listener_id, episode_id, seconds)
+        VALUES (1, 1, 900)
+        ON CONFLICT (listener_id, episode_id) DO UPDATE
+        SET seconds = EXCLUDED.seconds;
+      followUp: SELECT * FROM playback WHERE listener_id = 1 ORDER BY episode_id;
+      outcome: accepted
+      accepted: Still one row, now at 900.
+      rejected: "`ON CONFLICT` needs a primary key or unique rule on exactly those columns."
+    - label: Rina starts a new episode
+      sql: |
+        INSERT INTO playback (listener_id, episode_id, seconds)
+        VALUES (1, 2, 10)
+        ON CONFLICT (listener_id, episode_id) DO UPDATE
+        SET seconds = EXCLUDED.seconds;
+      followUp: SELECT * FROM playback WHERE listener_id = 1 ORDER BY episode_id;
+      outcome: accepted
+      accepted: The same statement made a new row this time.
+      rejected: "`ON CONFLICT` needs a primary key or unique rule on exactly those columns."
+    - label: Karim listens again
+      sql: |
+        INSERT INTO playback (listener_id, episode_id, seconds, finished)
+        VALUES (2, 1, 60, false)
+        ON CONFLICT (listener_id, episode_id) DO UPDATE
+        SET seconds  = EXCLUDED.seconds,
+            finished = playback.finished OR EXCLUDED.finished;
+      followUp: SELECT * FROM playback WHERE listener_id = 2;
+      outcome: accepted
+      accepted: He's back at 60 seconds, and the episode still counts as finished.
+      rejected: "`ON CONFLICT` needs a primary key or unique rule on exactly those columns."
+    - label: Leave out ON CONFLICT
+      sql: INSERT INTO playback (listener_id, episode_id, seconds) VALUES (1, 1, 900);
+      followUp: SELECT * FROM playback WHERE listener_id = 1;
+      outcome: rejected
+      accepted: Rina now has two places in one episode. Which one should the player use?
+      rejected: The row exists, and a plain `INSERT` never updates.
+    - label: Save minus 5 seconds
+      sql: |
+        INSERT INTO playback (listener_id, episode_id, seconds)
+        VALUES (1, 1, -5)
+        ON CONFLICT (listener_id, episode_id) DO UPDATE
+        SET seconds = EXCLUDED.seconds;
+      followUp: SELECT * FROM playback WHERE listener_id = 1;
+      outcome: rejected
+      accepted: Rina's place is before the episode starts. A `CHECK` would have stopped it.
+      rejected: "`ON CONFLICT` only handles the duplicate. The `CHECK` still refuses a bad value."
+
+warmUp:
+  reference: |
+    INSERT INTO playback
+      (listener_id, episode_id, seconds, finished)
+    VALUES (1, 1, 300, false)
+    ON CONFLICT (listener_id, episode_id) DO UPDATE
+    SET seconds  = EXCLUDED.seconds,
+        finished = playback.finished
+                   OR EXCLUDED.finished;
+  questions:
+    - prompt: The saved row says 900 seconds. This upsert sends 300. What is EXCLUDED.seconds?
+      options:
+        - label: "900"
+          why: That's in the table already. You'd reach it with `playback.seconds`.
+        - label: "300"
+          why: "`EXCLUDED` is the row you tried to insert."
+          correct: true
+        - label: "1200"
+          why: Nothing here adds them. You'd have to write that yourself.
+    - prompt: The network is bad, so the player sends the same save three times. What's in the table?
+      options:
+        - label: One row, with that save
+          why: The first inserts or updates, and the others set the same values again.
+          correct: true
+        - label: Three rows
+          why: The primary key allows one row for each listener and episode.
+        - label: One row and two errors
+          why: That's what a plain `INSERT` would do. What does `DO UPDATE` change?
+    - prompt: You want to count how often each episode is played. What goes after SET?
+      options:
+        - label: plays = EXCLUDED.plays
+          why: You'd insert 1 each time, so it would stay at 1.
+        - label: Nothing, read the count first and send it plus 1
+          why: Two devices can read the same number, and one play is lost. That's the gap you just closed.
+        - label: plays = episode_stats.plays + 1
+          why: It adds to the saved row, whatever it says now. No device needs to know the total.
+          correct: true
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs: INSERT, the ON CONFLICT clause"
+      url: https://www.postgresql.org/docs/current/sql-insert.html
+      note: What an upsert guarantees, and what EXCLUDED holds.
+    - title: "PostgreSQL docs 5.5: Constraints"
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html
+      note: Primary keys and CHECK.
+  goDeeper:
+    read:
+      title: INSERT, from the PostgreSQL docs
+      url: https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT
+      note: The section on ON CONFLICT. Look for DO NOTHING, which skips the row and doesn't update it.

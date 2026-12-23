@@ -30,10 +30,10 @@ Do these in order.
 
 | Unit | You can... | Needs | Based on | Status |
 | --- | --- | --- | --- | --- |
-| 4. Constraints on a relationship | make the database refuse a duplicate enrolment | 3 | Docs [5.5.3](https://www.postgresql.org/docs/current/ddl-constraints.html) | Planned |
-| 5. Keeping historical values | stop today's price from changing last year's order | 3 | No docs page covers this. It needs a book or article first | Needs a source |
-| 6. Upserts | insert or update in one safe statement | 4 | Docs [INSERT, ON CONFLICT](https://www.postgresql.org/docs/current/sql-insert.html) | Planned |
-| 7. Joins and aggregates | answer a question that spans several tables | 3 | Docs [2.6](https://www.postgresql.org/docs/current/tutorial-join.html), [2.7](https://www.postgresql.org/docs/current/tutorial-agg.html) | Planned |
+| 4. Constraints on a relationship | make the database refuse a duplicate enrolment | 3 | Docs [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html), [11.8](https://www.postgresql.org/docs/current/indexes-partial.html) | Ready |
+| 5. Keeping historical values | stop today's price from changing last year's order | 3 | [Shopify: line items](https://shopify.dev/docs/apps/data-warehouse/reference/schema/line_items), [*Applying UML and Patterns*, 27.3](https://www.oreilly.com/library/view/applying-uml-and/0130925691/0130925691_ch27lev1sec4.html), [Oracle Academy slides](https://www.cs.utahtech.edu/it/4310/Design/Historical-3.pdf) | Ready |
+| 6. Upserts | insert or update in one safe statement | 4 | Docs [INSERT, ON CONFLICT](https://www.postgresql.org/docs/current/sql-insert.html), [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html) | Ready |
+| 7. Joins and aggregates | answer a question that spans several tables | 3 | Docs [2.6](https://www.postgresql.org/docs/current/tutorial-join.html), [7.2](https://www.postgresql.org/docs/current/queries-table-expressions.html), [9.19](https://www.postgresql.org/docs/current/functions-conditional.html), [9.22](https://www.postgresql.org/docs/current/functions-aggregate.html) | Ready |
 
 ### Part 3: make it fast
 

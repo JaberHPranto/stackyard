@@ -112,7 +112,35 @@ const pickParent = conceptBase
     { error: "start needs the id of a real parent for every child" },
   );
 
-const concept = z.discriminatedUnion("kind", [linkGrid, sortFacts, pickParent]);
+/** Step through versions of one situation, with the table after each step. */
+const walkthrough = conceptBase.extend({
+  kind: z.literal("walkthrough"),
+  scenarios: z
+    .array(
+      z.object({
+        label: z.string(),
+        steps: z
+          .array(
+            z.object({
+              /** Who acts, when more than one can. */
+              actor: z.string().optional(),
+              text: z.string(),
+              table: namedTable,
+            }),
+          )
+          .min(1),
+        ending: z.object({ good: z.boolean(), text: z.string() }),
+      }),
+    )
+    .min(2),
+});
+
+const concept = z.discriminatedUnion("kind", [
+  walkthrough,
+  linkGrid,
+  sortFacts,
+  pickParent,
+]);
 
 const link = z.object({
   title: z.string(),
@@ -229,7 +257,18 @@ export const labSchema = z
           summary: z.string(),
           boss: z.boolean().default(false),
           card: z
-            .object({ name: z.string(), art: z.enum(["table", "key", "link"]) })
+            .object({
+              name: z.string(),
+              art: z.enum([
+                "table",
+                "key",
+                "link",
+                "shield",
+                "receipt",
+                "arrows",
+                "bars",
+              ]),
+            })
             .optional(),
         }),
       )

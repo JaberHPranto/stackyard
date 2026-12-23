@@ -103,9 +103,9 @@ example:
     - name: member
       columns: [id, name, phone, joined_on]
       rows:
-        - ["1", Rina, 555-0101, 2024-03-01]
-        - ["2", Rina, 555-0155, 2025-08-15]
-        - ["3", Karim, 555-0142, 2026-01-20]
+        - ["1", Rina, 555-0101, "2024-03-01"]
+        - ["2", Rina, 555-0155, "2025-08-15"]
+        - ["3", Karim, 555-0142, "2026-01-20"]
     - name: book
       columns: [id, title, published, cost]
       rows:

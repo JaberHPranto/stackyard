@@ -1,0 +1,81 @@
+title: What did they pay?
+brief: "The owner says: \"We raise prices every year. Students who already paid must still see what they paid. Some courses are free. And last month someone deleted a course that people had bought, so please make that impossible.\""
+operations:
+  - name: add_student
+    params: [name]
+    summary: Saves a new student. Done for you
+  - name: add_course
+    params: [title, price]
+    summary: Saves a new course. Done for you
+  - name: change_price
+    params: [course_id, price]
+    summary: Sets a course's price from now on
+  - name: enrol
+    params: [student_id, course_id]
+    summary: Enrols a student at today's price
+  - name: receipt
+    params: [student_id]
+    summary: Returns title and price_paid for each of their courses
+  - name: delete_course
+    params: [course_id]
+    summary: Deletes a course, if nobody has bought it
+starter:
+  schema: |
+    CREATE TABLE student (
+      id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL
+    );
+
+    -- Something is missing from this one.
+    CREATE TABLE course (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL,
+      price numeric(8, 2) NOT NULL
+    );
+
+    -- Now add enrolments.
+  operations: |
+    -- add_student
+    INSERT INTO student (name) VALUES (:name);
+
+    -- add_course
+    INSERT INTO course (title, price) VALUES (:title, :price);
+
+    -- change_price
+    -- uses :course_id, :price
+
+
+    -- enrol
+    -- uses :student_id, :course_id
+
+
+    -- receipt
+    -- uses :student_id
+
+
+    -- delete_course
+    -- uses :course_id
+checks:
+  - { id: price-kept, title: Raising a price doesn't change old receipts }
+  - { id: new-price, title: The next student pays the new price }
+  - { id: free, title: A free course can be enrolled in }
+  - { id: no-negative, title: A price below zero is rejected }
+  - { id: keep-sold, title: A course someone bought can't be deleted }
+sampleFailure:
+  check: price-kept
+  tried: Nadia enrolled at 40.00, then the price went up to 55.00
+  expected: "40.00"
+  got: "55.00"
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - When does the price Nadia paid stop being the course's price?
+  - Look at how Karim buys a lamp in the example. Where does the price in that insert come from?
+  - Give each enrolment its own copy of the price. Fill it from the course inside the insert, check that no price is below zero, and refuse to delete a course that enrolments point at.
+card: A value copied when something happens, so later changes can't rewrite it.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - The owner renames a course. Should last year's receipt show the old name or the new one? Which does your design show?
+    - A colleague says you've stored the price twice, so your design breaks the rule from unit 1. What would you tell them?
+  closing: "Here's how I weigh it: a receipt is a record of what happened, so I'd copy the title too if receipts are legal documents. If they're only a reminder, the current name is friendlier. And it's not the same fact twice, because the two can differ and both be right."
+  next: Next, students watch lessons, and the same row has to be saved again and again.

@@ -41,6 +41,13 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+  /* Learners must see the characters they have to type, so >= stays two. */
+  code,
+  pre,
+  .font-mono,
+  .cm-editor {
+    font-variant-ligatures: none;
+  }
   :focus-visible {
     outline: 4px solid #fff6d2;
     outline-offset: 6px;

@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { PanelTitle } from "@/components/panel-title";
+import { RichText } from "@/components/rich-text";
 import { Sprite } from "@/components/sprite";
 import type { Concept } from "@/features/lab/schema";
 import { cn } from "@/lib/cn";
@@ -37,7 +38,9 @@ export function LinkGrid({ concept }: Props) {
         className="min-w-0 flex-[1.15_1_520px]"
       >
         <PanelTitle>{concept.question}</PanelTitle>
-        <p className="mt-1.5 mb-[18px] text-base text-soft">{concept.help}</p>
+        <p className="mt-1.5 mb-[18px] text-base text-soft">
+          <RichText text={concept.help} />
+        </p>
         <div
           className="grid items-center gap-x-3 gap-y-4 p-1 sm:gap-x-[18px]"
           style={{
@@ -130,7 +133,9 @@ export function LinkGrid({ concept }: Props) {
             ? "1 link, 1 row"
             : `${rows.length} links, ${rows.length} rows`}
         </p>
-        <p className="mt-1 text-soft">{concept.takeaway}</p>
+        <p className="mt-1 text-soft">
+          <RichText text={concept.takeaway} />
+        </p>
       </section>
     </div>
   );

@@ -1,0 +1,101 @@
+title: My courses
+brief: "The owner says: \"When students open My courses, show each course they're in with how much they've completed, from 0 to 100. I also want a page that lists every course with its number of students, so I can see the ones nobody takes.\""
+operations:
+  - name: add_student
+    params: [name]
+    summary: Saves a new student. Done for you
+  - name: add_course
+    params: [title]
+    summary: Saves a new course. Done for you
+  - name: add_lesson
+    params: [course_id, title]
+    summary: Adds a lesson to a course. Done for you
+  - name: enrol
+    params: [student_id, course_id]
+    summary: Enrols a student. Done for you
+  - name: complete_lesson
+    params: [student_id, lesson_id]
+    summary: Marks a lesson as completed. Done for you
+  - name: my_courses
+    params: [student_id]
+    summary: Returns title, lessons, completed and percent for each course the student is in
+  - name: course_popularity
+    params: []
+    summary: Returns title and students for every course, most students first
+starter:
+  schema: |
+    -- These tables are enough. The work is in the two queries.
+    CREATE TABLE student (
+      id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL
+    );
+
+    CREATE TABLE course (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    CREATE TABLE lesson (
+      id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      course_id bigint NOT NULL REFERENCES course (id),
+      title     text NOT NULL
+    );
+
+    CREATE TABLE enrolment (
+      student_id bigint NOT NULL REFERENCES student (id),
+      course_id  bigint NOT NULL REFERENCES course (id),
+      PRIMARY KEY (student_id, course_id)
+    );
+
+    CREATE TABLE completed_lesson (
+      student_id bigint NOT NULL REFERENCES student (id),
+      lesson_id  bigint NOT NULL REFERENCES lesson (id),
+      PRIMARY KEY (student_id, lesson_id)
+    );
+  operations: |
+    -- add_student
+    INSERT INTO student (name) VALUES (:name);
+
+    -- add_course
+    INSERT INTO course (title) VALUES (:title);
+
+    -- add_lesson
+    INSERT INTO lesson (course_id, title) VALUES (:course_id, :title);
+
+    -- enrol
+    INSERT INTO enrolment (student_id, course_id)
+    VALUES (:student_id, :course_id);
+
+    -- complete_lesson
+    INSERT INTO completed_lesson (student_id, lesson_id)
+    VALUES (:student_id, :lesson_id);
+
+    -- my_courses
+    -- uses :student_id
+
+
+    -- course_popularity
+checks:
+  - { id: percent, title: One of three lessons completed shows 33 }
+  - { id: not-started, title: A course the student hasn't started shows 0 }
+  - { id: only-mine, title: Other students' lessons aren't counted }
+  - { id: no-lessons, title: A course with no lessons shows 0 and no error }
+  - { id: empty-course, title: A course with no students is listed with 0 }
+sampleFailure:
+  check: not-started
+  tried: Enrolled Nadia in a course with 3 lessons, then opened My courses
+  expected: "1 course, at 0%"
+  got: No courses
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - Which rows must be in the result even when nothing matches them?
+  - The progress view in the example answers almost the same question. Match each of its tables with one of yours.
+  - Start from the student's enrolments. Left join the lessons, then left join the completed ones for that student only, inside ON. Group by course and count each side. For popularity, start from the courses.
+card: Keeps every row on the left, even when nothing on the right matches.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - You could store the percentage and update it after every lesson. When would that be worth it?
+    - A colleague joins enrolments and lessons in one query to count both for each course, and the numbers come out far too big. What happened?
+  closing: "Here's how I weigh it: I'd work it out every time until the page is measurably slow, because a stored number needs every change to remember it. And joining two lists to one course pairs every student with every lesson, so 10 students and 20 lessons make 200 rows. Count each list on its own first."
+  next: Next comes the first boss. The course has 5 million rows, and My courses has stopped being fast.

@@ -7,6 +7,7 @@ import { stageHref } from "@/features/lab/stages";
 import { LinkGrid } from "./link-grid";
 import { PickParent } from "./pick-parent";
 import { SortFacts } from "./sort-facts";
+import { Walkthrough } from "./walkthrough";
 
 type Props = { unit: string; concept: Concept };
 
@@ -40,6 +41,8 @@ function Activity({ concept }: { concept: Concept }) {
       return <LinkGrid concept={concept} />;
     case "sort-facts":
       return <SortFacts concept={concept} />;
+    case "walkthrough":
+      return <Walkthrough concept={concept} />;
     case "pick-parent":
       return <PickParent concept={concept} />;
   }
