@@ -63,3 +63,11 @@ export function useUnitProgress(unit: string) {
   const saved = useProgress((state) => state.units[unit]);
   return ready && saved ? saved : NEW_UNIT;
 }
+
+const NOTHING_SAVED: Record<string, UnitProgress> = {};
+
+export function useAllProgress() {
+  const ready = useProgressReady();
+  const saved = useProgress((state) => state.units);
+  return ready ? saved : NOTHING_SAVED;
+}

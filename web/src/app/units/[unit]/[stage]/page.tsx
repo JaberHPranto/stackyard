@@ -37,7 +37,9 @@ export default async function StagePage({ params }: Props) {
 
   const { unit, unitCount, lesson, exampleSql, task } = content;
   const screens = {
-    problem: <ProblemStage unit={slug} problem={lesson.problem} />,
+    problem: (
+      <ProblemStage unit={slug} goals={lesson.goals} problem={lesson.problem} />
+    ),
     concept: <ConceptStage unit={slug} concept={lesson.concept} />,
     example: (
       <ExampleStage unit={slug} example={lesson.example} sql={exampleSql} />
@@ -50,6 +52,7 @@ export default async function StagePage({ params }: Props) {
         unitNumber={unit.number}
         reflection={task.reflection}
         sources={lesson.sources}
+        recap={lesson.recap}
       />
     ),
   };

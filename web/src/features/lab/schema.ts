@@ -137,6 +137,8 @@ const question = z
   });
 
 export const lessonSchema = z.object({
+  goals: z.array(z.string()).min(2).max(4),
+  recap: z.array(z.string()).min(3).max(6),
   problem,
   concept,
   example,
@@ -183,23 +185,34 @@ export const taskSchema = z
     error: "sampleFailure.check must be the id of a check",
   });
 
-export const labSchema = z.object({
-  title: z.string(),
-  regions: z.array(z.string()),
-  units: z
-    .array(
-      z.object({
-        slug: z.string().regex(/^\d{2}-[a-z-]+$/),
-        title: z.string(),
-        summary: z.string(),
-        boss: z.boolean().default(false),
-        card: z
-          .object({ name: z.string(), art: z.enum(["table", "key", "link"]) })
-          .optional(),
-      }),
-    )
-    .min(1),
-});
+export const labSchema = z
+  .object({
+    title: z.string(),
+    regions: z.array(z.object({ name: z.string(), goal: z.string() })),
+    units: z
+      .array(
+        z.object({
+          slug: z.string().regex(/^\d{2}-[a-z-]+$/),
+          title: z.string(),
+          region: z.string(),
+          /** Finishes "After this unit you can...". */
+          outcome: z.string(),
+          summary: z.string(),
+          boss: z.boolean().default(false),
+          card: z
+            .object({ name: z.string(), art: z.enum(["table", "key", "link"]) })
+            .optional(),
+        }),
+      )
+      .min(1),
+  })
+  .refine(
+    (lab) =>
+      lab.units.every((unit) =>
+        lab.regions.some((region) => region.name === unit.region),
+      ),
+    { error: "Every unit's region must be listed under regions" },
+  );
 
 export type Cell = z.output<typeof cell>;
 export type Lesson = z.output<typeof lessonSchema>;

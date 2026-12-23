@@ -1,40 +1,66 @@
 title: Course platform database
-regions: [Model Meadow, Constraint Keep, Load Peaks, Solo Isle]
+
+# The parts of the course, in order. Each unit names the region it belongs to.
+regions:
+  - { name: Model Meadow, goal: Model the data }
+  - { name: Constraint Keep, goal: Keep it correct }
+  - { name: Load Peaks, goal: Make it fast }
+  - { name: Solo Isle, goal: Do it on your own }
 
 # A unit can be opened once units/<slug>/ exists.
 units:
   - slug: 01-entities
     title: Entities and attributes
+    region: Model Meadow
+    outcome: Decide what gets a table and what gets a column
     summary: Learn from a library, then find what a course platform must remember.
     card: { name: Entity, art: table }
   - slug: 02-one-to-many
     title: Keys and one-to-many
+    region: Model Meadow
+    outcome: Point one table at another, and keep its rows in order
     summary: Learn from blog posts and comments, then order the lessons in a course.
     card: { name: Primary key, art: key }
   - slug: 03-many-to-many
     title: Many-to-many
+    region: Model Meadow
+    outcome: Link two tables that can each have many of the other
     summary: Learn from books and authors, then work out who teaches a course.
     card: { name: Join table, art: link }
   - slug: 04-constraints
     title: Constraints on a relationship
+    region: Constraint Keep
+    outcome: Make the database refuse a duplicate enrolment
     summary: Learn from event registrations, then stop students enrolling twice.
   - slug: 05-historical-values
     title: Keeping historical values
+    region: Constraint Keep
+    outcome: Stop today's price from changing last year's order
     summary: Learn from shop orders, then keep the price a student paid.
   - slug: 06-upserts
     title: Upserts
+    region: Constraint Keep
+    outcome: Insert or update in one safe statement
     summary: Learn from a podcast player, then let students resume a lesson.
   - slug: 07-joins-and-aggregates
     title: Joins and aggregates
+    region: Constraint Keep
+    outcome: Answer a question that spans several tables
     summary: Learn from a reading challenge, then show percent complete.
   - slug: 08-indexes
     title: Indexes and query plans
+    region: Load Peaks
+    outcome: Read a query plan, find the slow step and fix it
     summary: "Boss: The Full Scan. It reads 5 million rows to find 120."
     boss: true
   - slug: 09-write-load
     title: Write load and batching
+    region: Load Peaks
+    outcome: Handle more writes, and say what you risk
     summary: "Boss: The Flood. 2,000 progress updates arrive every second."
     boss: true
   - slug: 10-review
     title: Review
+    region: Solo Isle
+    outcome: Design a database from a blank page
     summary: No lesson and no example. Redesign a booking database from a blank page.
