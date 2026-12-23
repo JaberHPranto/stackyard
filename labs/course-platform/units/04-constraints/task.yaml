@@ -59,11 +59,6 @@ checks:
   - { id: history, title: Coming back keeps the old enrolment }
   - { id: other-course, title: Leaving one course doesn't touch another }
   - { id: goal-range, title: A goal of 0 or 53 weeks is rejected }
-sampleFailure:
-  check: come-back
-  tried: Enrolled Nadia, had her leave, then enrolled her again
-  expected: She is enrolled
-  got: "ERROR: duplicate key value violates unique constraint"
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - Is the rule "one enrolment per course", or something narrower?

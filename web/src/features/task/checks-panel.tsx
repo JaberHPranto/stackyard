@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import type { CheckFailure, RunResult } from "./runner";
 
 export type RunState = { attempt: number } & (
-  | { status: "idle" | "running" | "unreachable" }
+  | { status: "idle" | "running" | "crashed" }
   | { status: "done"; result: RunResult }
 );
 
@@ -16,19 +16,11 @@ type Props = {
   unit: string;
   checks: Task["checks"];
   run: RunState;
-  isSample: boolean;
   progress: UnitProgress;
   card: (NonNullable<LabUnit["card"]> & { summary: string }) | undefined;
 };
 
-export function ChecksPanel({
-  unit,
-  checks,
-  run,
-  isSample,
-  progress,
-  card,
-}: Props) {
+export function ChecksPanel({ unit, checks, run, progress, card }: Props) {
   const result = run.status === "done" ? run.result : null;
   const outcomes = new Map(
     result?.status === "finished"
@@ -49,15 +41,17 @@ export function ChecksPanel({
   const headline =
     run.status === "running"
       ? "Running your checks"
-      : run.status === "unreachable"
-        ? "The runner didn't answer"
+      : run.status === "crashed"
+        ? "The checks couldn't run"
         : result?.status === "sql_error"
-          ? "Postgres stopped at an error"
-          : !result
-            ? `${checks.length} checks to pass`
-            : allPassed
-              ? `All ${checks.length} checks pass`
-              : `${passed} of ${checks.length} checks pass`;
+          ? "Your SQL has an error"
+          : result?.status === "timed_out"
+            ? "Your SQL didn't finish"
+            : !result
+              ? `${checks.length} checks to pass`
+              : allPassed
+                ? `All ${checks.length} checks pass`
+                : `${passed} of ${checks.length} checks pass`;
 
   return (
     <section
@@ -88,26 +82,28 @@ export function ChecksPanel({
         )}
       </div>
 
-      {isSample && (
-        <p className="border-task border-l-4 pl-3.5 text-[14px] text-soft leading-[21px]">
-          <strong className="text-task">Sample results.</strong> The runner
-          isn't connected yet, so your SQL is saved but not run, and no stars
-          are earned.
+      {run.status === "running" && run.attempt === 1 && (
+        <p className="text-soft">
+          Starting Postgres in your browser. The first run takes a few seconds.
         </p>
       )}
 
-      {run.status === "unreachable" && (
+      {run.status === "crashed" && (
         <p className="text-soft">
-          Your SQL is saved. Check that the runner is started, then run the
-          checks again.
+          Your SQL is saved. Reload the page, then run the checks again.
+        </p>
+      )}
+
+      {result?.status === "timed_out" && (
+        <p className="text-soft">
+          It was stopped after 20 seconds. Look for a query that never ends, or
+          a join with no condition.
         </p>
       )}
 
       {result?.status === "sql_error" && (
         <FailCard title={`Fix ${result.file}.sql first`}>
-          <p className="break-words font-mono text-[13px]">
-            ERROR: {result.message}
-          </p>
+          <p className="break-words font-mono text-[13px]">{result.message}</p>
         </FailCard>
       )}
 
@@ -140,14 +136,7 @@ export function ChecksPanel({
 
       {allPassed && (
         <div className="pixel-frame m-1 bg-chalk p-[18px] text-coal [--frame:var(--color-task)]">
-          {isSample ? (
-            <p className="mb-[18px]">
-              This is where your stars and concept card will appear. You can
-              still explain your choice to Chip.
-            </p>
-          ) : (
-            <Reward progress={progress} card={card} />
-          )}
+          <Reward progress={progress} card={card} />
           <PixelLink
             tone="pass"
             href={stageHref(unit, "reflect")}

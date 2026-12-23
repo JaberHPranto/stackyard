@@ -4,7 +4,7 @@ A personal, local-first platform for learning backend, database and system desig
 
 ![The map: ten units on a pixel art island](docs/screens/0-map.png)
 
-**Status:** early build. The map and units 1 to 7 work in the web app. The runner that checks your SQL isn't built yet, so the task page shows sample results and says so.
+**Status:** early build. Units 1 to 7 work from start to finish, and your SQL is checked against a real Postgres. Units 8 to 10 aren't written yet.
 
 ## Get started
 
@@ -48,15 +48,16 @@ Pick a unit on the map, or choose **List** at the top to see the whole course in
 | Task | Write your own tables and queries for a new problem |
 | Reflect | Explain one of your choices to Chip |
 
-- **The example runs real Postgres** inside the browser. The first run takes a few seconds to start. Reset brings back the original SQL.
+- **Examples and checks run real Postgres** inside the browser, so there's nothing else to start. The first run on a page takes a few seconds.
+- **Your design can differ from the lesson's.** The checks only call the operations a task lists, so your own table names are fine. Keep the tables a task gives you, because the checks use those directly.
+- **SQL that never ends is stopped** after 20 seconds.
 - **Chip's hints** on the task page go from a question, to a pointer, to the approach. Opening one before you pass costs the no-hints star.
-- **Avoid opening `labs/.../task.yaml`** before you finish a unit. All its hints are inside.
+- **Avoid two places until you finish a unit:** `labs/.../task.yaml` has all its hints, and `web/src/features/task/checks/answers.ts` has full answers to every task.
 
 Each unit has three stars: one for passing the checks, one for passing without hints, and one for explaining a choice.
 
 ### What doesn't work yet
 
-- **Run checks shows sample results.** Your SQL is saved but not run, so only the explaining star can be earned.
 - **Chip's replies in Reflect are scripted.** They don't depend on what you write.
 - **Units 8 to 10** appear on the map but have no lessons.
 
@@ -80,12 +81,14 @@ localStorage.removeItem("stackyard-progress")
 
 ## Add or change a unit
 
-Units are plain files, so you don't need to touch the app:
+The lesson is plain files. The checks are a little code:
 
 1. Find the unit's `slug` in `labs/course-platform/lab.yaml`, such as `01-entities`.
 2. Create `labs/course-platform/units/<slug>/` with `lesson.yaml`, `example.sql` and `task.yaml`. Use an existing unit as the model.
    Base the facts on a source you trust, and list it under `sources` in `lesson.yaml`. Write in your own words: this repository is public, so don't paste text from books, blogs or videos.
-3. Run `pnpm test` in `web/`. It checks the format and runs the example against Postgres.
+3. Write its checks in `web/src/features/task/checks/units/<slug>.ts`, and list them in `run-submission.ts`.
+4. Add right and wrong answers to `answers.ts` beside it.
+5. Run `pnpm test` in `web/`. It runs the example, passes every right answer and catches every wrong one.
 
 The unit opens on the map as soon as its folder exists.
 
@@ -108,7 +111,7 @@ Run these in `web/`:
 | [`web/`](web) | Next.js app |
 | [`labs/`](labs) | Lessons and tasks, one folder per unit |
 | [`docs/PATH.md`](docs/PATH.md) | The learning path, with the source of every unit |
-| [`runner/`](runner) | Runs your SQL in a throwaway Postgres. In progress |
+| [`runner/`](runner) | Starts a throwaway Postgres in Docker, for the load tests in units 8 and 9. Not used by the app yet |
 | [`docs/SRS.md`](docs/SRS.md) | Requirements, architecture, lab format, curriculum and build order |
 | [`docs/screens/`](docs/screens) | A screenshot of each main screen |
 | [`design/screens/`](design/screens) | Source of every screen, plus `canvas.json` with the layout |
@@ -134,4 +137,4 @@ Images are written to `design/art/out/`, which git ignores. Some names differ fr
 
 ## Next
 
-The runner. It already starts a throwaway Postgres, and [step 2](docs/build/02-apply-schema.md) applies a schema to it. The later steps are in the [learning path](docs/PATH.md). The task page talks to it through one type, `Runner` in `web/src/features/task/runner.ts`. See the build order in the SRS.
+Units 8 and 9, about speed. They need millions of rows and a load test, which is too much for a browser. They'll run in Docker, starting from `runner/sandbox.py`.

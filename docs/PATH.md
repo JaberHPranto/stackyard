@@ -61,19 +61,16 @@ From [CMU 15-445, Fall 2025](https://15445.courses.cs.cmu.edu/fall2025/schedule.
 | Unit 8 | 8 and 9. Indexes & Filters, then 15. Query Planning & Optimization |
 | Unit 9 | 21. Database Logging |
 
-## Runner track: build the backend
+## Backend practice
 
-This is the second path, for backend practice. It can run alongside lab 1.
+Optional. The app doesn't need these, because it checks your SQL in the browser.
 
-| Step | You build | You learn | Status |
-| --- | --- | --- | --- |
-| 1 | `runner/sandbox.py` | Containers, readiness, clean-up | Done |
-| 2 | [`runner/schema.py`](build/02-apply-schema.md) | Translating errors, transactions | Ready |
-| 3 | Named operations | Safe parameters, SQL injection | Planned |
-| 4 | A command that checks a unit | Separating tests from what they test | Planned |
-| 5 | The API and queue | Jobs, `SKIP LOCKED`, workers that crash | Planned |
+| Exercise | You learn |
+| --- | --- |
+| `runner/sandbox.py` | Containers, readiness, clean-up. Units 8 and 9 will use it |
+| [`runner/schema.py`](build/02-apply-schema.md) | Translating errors, transactions |
 
-After step 5, **Run checks** in the app gives real results.
+SQL injection and job queues are worth learning too. They'll be lessons with examples, not parts of Stackyard to build.
 
 ## More to explore
 

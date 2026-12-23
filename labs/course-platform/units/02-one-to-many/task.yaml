@@ -61,11 +61,6 @@ checks:
   - { id: taken-spot, title: A second lesson in the same spot is rejected }
   - { id: unknown-module, title: A lesson in a module that doesn't exist is rejected }
   - { id: delete-all, title: Deleting a course removes its modules and lessons }
-sampleFailure:
-  check: lesson-order
-  tried: Added "Indexes" at position 2, then "Joins" at position 1
-  expected: Joins, Indexes
-  got: Indexes, Joins
 # In order: a question, a pointer to the lesson, then the approach.
 hints:
   - For each pair of tables, ask which one there are many of. Does a course have many modules, or a module many courses?
