@@ -1,7 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { errorMessage, wipe } from "@/lib/postgres";
 import type { RunResult, Submission } from "../runner";
-import type { UnitChecks } from "./check";
+import type { Suite } from "./check";
 import { CheckStopped, LabDatabase } from "./lab-database";
 import { OperationsError, parseOperations } from "./operations";
 import { checks as entities } from "./units/01-entities";
@@ -11,15 +11,21 @@ import { checks as constraints } from "./units/04-constraints";
 import { checks as historicalValues } from "./units/05-historical-values";
 import { checks as upserts } from "./units/06-upserts";
 import { checks as joins } from "./units/07-joins-and-aggregates";
+import { suite as indexes } from "./units/08-indexes";
+import { suite as writeLoad } from "./units/09-write-load";
+import { checks as review } from "./units/10-review";
 
-export const CHECKS: Record<string, UnitChecks> = {
-  "01-entities": entities,
-  "02-one-to-many": oneToMany,
-  "03-many-to-many": manyToMany,
-  "04-constraints": constraints,
-  "05-historical-values": historicalValues,
-  "06-upserts": upserts,
-  "07-joins-and-aggregates": joins,
+export const SUITES: Record<string, Suite> = {
+  "01-entities": { checks: entities },
+  "02-one-to-many": { checks: oneToMany },
+  "03-many-to-many": { checks: manyToMany },
+  "04-constraints": { checks: constraints },
+  "05-historical-values": { checks: historicalValues },
+  "06-upserts": { checks: upserts },
+  "07-joins-and-aggregates": { checks: joins },
+  "08-indexes": indexes,
+  "09-write-load": writeLoad,
+  "10-review": { checks: review },
 };
 
 /** Adds the line number, when Postgres says where the mistake is. */
@@ -30,13 +36,19 @@ function schemaMessage(error: unknown, sql: string) {
   return `${errorMessage(error)} (line ${line})`;
 }
 
-/** Runs every check for a unit, each on freshly created tables. */
+/** Turns a stopped check into its message. Anything else is a fault in the app. */
+function stoppedMessage(error: unknown) {
+  if (error instanceof CheckStopped) return error.message;
+  throw error;
+}
+
+/** Runs every check for a unit against the learner's tables. */
 export async function runSubmission(
   db: PGlite,
   { unit, schema, operations: file, operationNames }: Submission,
 ): Promise<RunResult> {
-  const unitChecks = CHECKS[unit];
-  if (!unitChecks) throw new Error(`There are no checks for ${unit}`);
+  const suite = SUITES[unit];
+  if (!suite) throw new Error(`There are no checks for ${unit}`);
 
   const createTables = async () => {
     await wipe(db);
@@ -64,18 +76,27 @@ export async function runSubmission(
   }
 
   const lab = new LabDatabase(db, operations);
+  if (suite.fill) {
+    const problem = await suite.fill(lab).catch(stoppedMessage);
+    if (problem) {
+      return { status: "sql_error", file: "schema", message: problem };
+    }
+  }
+
   const results: Extract<RunResult, { status: "finished" }>["checks"] = [];
-  for (const [id, check] of Object.entries(unitChecks)) {
-    await createTables();
-    const got = await check.run(lab).catch((error) => {
-      if (error instanceof CheckStopped) return error.message;
-      throw error;
-    });
+  for (const [id, check] of Object.entries(suite.checks)) {
+    if (!suite.fill) await createTables();
+    const got = await check.run(lab).catch(stoppedMessage);
     const { tried, expected } = check;
     results.push({
       id,
       failure: got === null ? null : { tried, expected, got },
     });
   }
-  return { status: "finished", checks: results };
+  // An operation that doesn't run can't be measured. Its check says why.
+  const bossScore = await suite.bossScore?.(lab).catch((error) => {
+    stoppedMessage(error);
+    return undefined;
+  });
+  return { status: "finished", checks: results, bossScore };
 }

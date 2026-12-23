@@ -1,0 +1,112 @@
+# A review unit has no lesson, so this replaces lesson.yaml and example.sql.
+# Text can use `code` and **bold**.
+
+warmUp:
+  questions:
+    - prompt: A shop sells mugs in red and blue. Does "red" need its own table?
+      options:
+        - label: Yes, every noun gets a table
+          why: Nobody asks the shop to remember "red" when there are no red mugs. What is it a fact about?
+        - label: No, it's a fact about a mug
+          why: It only means something as part of a mug, so it's a column. (Unit 1)
+          correct: true
+        - label: Yes, or you can't have two colours
+          why: Two mugs can each have a colour column with a different value.
+    - prompt: A playlist has many songs, and a song is in many playlists. Where does the link go?
+      options:
+        - label: A song_id on playlist
+          why: Then a playlist holds one song.
+        - label: A playlist_id on song
+          why: That works when a song is in one playlist. Here it's in many. (Unit 2)
+        - label: A table with one row for each pair
+          why: Both sides can have many, so the link gets its own table. (Unit 3)
+          correct: true
+    - prompt: The app checks that a seat is free, then books it. Why isn't that enough?
+      options:
+        - label: Two people can check before either one books
+          why: Both see a free seat. Only a rule in the database closes that gap. (Unit 4)
+          correct: true
+        - label: The check makes the app too slow
+          why: It costs a little time, but that's not what goes wrong.
+        - label: It is enough, if the app is careful
+          why: Two requests at the same moment don't know about each other.
+    - prompt: You need one active row for each pair, but many ended ones. What do you write?
+      options:
+        - label: A primary key on the pair
+          why: That allows one row for ever, so nobody could come back.
+        - label: A unique index with WHERE ended_at IS NULL
+          why: It only looks at the active rows, and ignores the ended ones. (Unit 4)
+          correct: true
+        - label: A CHECK on ended_at
+          why: A `CHECK` only sees one row. It can't compare it with the others.
+    - prompt: Prices go up in January. Last year's receipts must not change. What do you store?
+      options:
+        - label: The price paid, on the order
+          why: It's copied when the order is made, so later changes can't reach it. (Unit 5)
+          correct: true
+        - label: Nothing, the product has the price
+          why: The product only knows today's price.
+        - label: The date, so you can look the price up
+          why: That only works if you also keep every old price. Copying one number is simpler.
+    - prompt: What does ON CONFLICT need before it can work?
+      options:
+        - label: A transaction around it
+          why: One statement is already all or nothing.
+        - label: A SELECT first, to see if the row exists
+          why: That's the step an upsert removes.
+        - label: A primary key or unique rule on those columns
+          why: That's how Postgres knows the row is already there. (Unit 6)
+          correct: true
+    - prompt: You count bookings for each room, and empty rooms are missing. What's wrong?
+      options:
+        - label: It should start from rooms and use LEFT JOIN
+          why: A plain `JOIN` drops rooms with no match. Then count a column from bookings, so an empty room gives 0. (Unit 7)
+          correct: true
+        - label: It needs ORDER BY
+          why: Sorting changes the order of rows. It never adds missing ones.
+        - label: count() can't return 0
+          why: It can, when it's given a column that is NULL.
+    - prompt: You show one member's newest bookings. Which index fits best?
+      options:
+        - label: (starts_at)
+          why: Everyone's bookings are mixed together in it.
+        - label: (member_id, starts_at)
+          why: It jumps to the member, then reads backwards from the newest. (Unit 8)
+          correct: true
+        - label: (starts_at, member_id)
+          why: The member's rows are spread through the whole index. Match first, then sort.
+    - prompt: Which of these is safe to save in batches, a second late?
+      options:
+        - label: Money moving between accounts
+          why: Don't confirm it until it's safely saved.
+        - label: A booking for the last seat
+          why: The person needs to know now whether they got it.
+        - label: How many people opened a page
+          why: If a crash loses one second of counts, nobody is harmed. (Unit 9)
+          correct: true
+
+# What to remember. Shown last.
+recap:
+  - "**Start with the owner's words.** What must be remembered, and which questions will be asked?"
+  - "**Tables for things, columns for facts, join tables for links.**"
+  - "**Put rules in the database**, so they hold when two people act at once."
+  - "**Copy values that must not change**, such as a price that was paid."
+  - "**Write the queries early.** They show you what the tables are missing, and which indexes to add."
+  - "**Every choice costs something.** If you can say what, you understand it."
+
+sources:
+  basedOn:
+    - title: "PostgreSQL docs 5.5: Constraints"
+      url: https://www.postgresql.org/docs/current/ddl-constraints.html
+      note: The rules this task needs.
+    - title: "PostgreSQL docs 11.8: Partial Indexes"
+      url: https://www.postgresql.org/docs/current/indexes-partial.html
+      note: A unique rule for some of the rows.
+    - title: "PostgreSQL docs 8.17: Range Types"
+      url: https://www.postgresql.org/docs/current/rangetypes.html
+      note: Checked for the note about bookings of any length.
+  goDeeper:
+    read:
+      title: "Range types and exclusion constraints, from the PostgreSQL docs"
+      url: https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT
+      note: How to refuse bookings that overlap, when they can start at any time and last any length.

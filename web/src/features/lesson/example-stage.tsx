@@ -316,7 +316,11 @@ function AcceptedRows({
         </pre>
       )}
       {rows &&
-        (rows.rows.length > 0 ? (
+        (rows.columns[0] === "QUERY PLAN" ? (
+          <pre className="mt-2 overflow-x-auto bg-night px-3.5 py-2.5 font-mono text-[13px] leading-[22px]">
+            {rows.rows.join("\n")}
+          </pre>
+        ) : rows.rows.length > 0 ? (
           <DataTable
             columns={plain(rows.columns)}
             rows={rows.rows.map(plain)}

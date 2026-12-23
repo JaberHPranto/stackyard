@@ -4,7 +4,7 @@ A personal, local-first platform for learning backend, database and system desig
 
 ![The map: ten units on a pixel art island](docs/screens/0-map.png)
 
-**Status:** early build. Units 1 to 7 work from start to finish, and your SQL is checked against a real Postgres. Units 8 to 10 aren't written yet.
+**Status:** early build. The first lab is complete: ten units, with your SQL checked against a real Postgres.
 
 ## Get started
 
@@ -37,7 +37,7 @@ To get the latest version later, run `git pull`, then `pnpm install` again in `w
 
 ## Use it
 
-Pick a unit on the map, or choose **List** at the top to see the whole course in order. Units 1 to 7 are written so far. Each has six stages, and you can move between them in any order from the bar at the top:
+Pick a unit on the map, or choose **List** at the top to see the whole course in order. Units 1 to 9 have six stages, and you can move between them in any order from the bar at the top:
 
 | Stage | What you do |
 | --- | --- |
@@ -51,6 +51,8 @@ Pick a unit on the map, or choose **List** at the top to see the whole course in
 - **Examples and checks run real Postgres** inside the browser, so there's nothing else to start. The first run on a page takes a few seconds.
 - **Your design can differ from the lesson's.** The checks only call the operations a task lists, so your own table names are fine. Keep the tables a task gives you, because the checks use those directly.
 - **SQL that never ends is stopped** after 20 seconds.
+- **Units 8 and 9 are boss units.** The boss's health is measured from your SQL: pages read in unit 8, and commits in unit 9.
+- **Unit 10 is a review.** It has no lesson, only recall questions, a blank page and a reflection.
 - **Chip's hints** on the task page go from a question, to a pointer, to the approach. Opening one before you pass costs the no-hints star.
 - **Avoid two places until you finish a unit:** `labs/.../task.yaml` has all its hints, and `web/src/features/task/checks/answers.ts` has full answers to every task.
 
@@ -59,7 +61,7 @@ Each unit has three stars: one for passing the checks, one for passing without h
 ### What doesn't work yet
 
 - **Chip's replies in Reflect are scripted.** They don't depend on what you write.
-- **Units 8 to 10** appear on the map but have no lessons.
+- **Units 8 and 9 measure work, not time.** Postgres in a browser has no network or disk to wait for, so they count pages and commits, which come out the same on every computer.
 
 ### Your progress
 
@@ -111,7 +113,7 @@ Run these in `web/`:
 | [`web/`](web) | Next.js app |
 | [`labs/`](labs) | Lessons and tasks, one folder per unit |
 | [`docs/PATH.md`](docs/PATH.md) | The learning path, with the source of every unit |
-| [`runner/`](runner) | Starts a throwaway Postgres in Docker, for the load tests in units 8 and 9. Not used by the app yet |
+| [`runner/`](runner) | Backend practice in Python. The app doesn't use it |
 | [`docs/SRS.md`](docs/SRS.md) | Requirements, architecture, lab format, curriculum and build order |
 | [`docs/screens/`](docs/screens) | A screenshot of each main screen |
 | [`design/screens/`](design/screens) | Source of every screen, plus `canvas.json` with the layout |
@@ -137,4 +139,4 @@ Images are written to `design/art/out/`, which git ignores. Some names differ fr
 
 ## Next
 
-Units 8 and 9, about speed. They need millions of rows and a load test, which is too much for a browser. They'll run in Docker, starting from `runner/sandbox.py`.
+Lab 2, a URL shortener. See [the learning path](docs/PATH.md#after-lab-1).

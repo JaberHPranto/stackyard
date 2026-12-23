@@ -39,8 +39,13 @@ export const STAGES = [
 
 export type StageId = (typeof STAGES)[number]["id"];
 
-export function isStage(value: string): value is StageId {
-  return STAGES.some((stage) => stage.id === value);
+const LESSON_STAGES: StageId[] = ["problem", "concept", "example"];
+
+/** A review unit has no lesson, so it starts at the warm-up. */
+export function stagesFor({ review }: { review: boolean }) {
+  return review
+    ? STAGES.filter((stage) => !LESSON_STAGES.includes(stage.id))
+    : [...STAGES];
 }
 
 export function stageHref(unit: string, stage: StageId) {

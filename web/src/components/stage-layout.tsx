@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
-import { STAGES, type StageId, stageHref } from "@/features/lab/stages";
+import { type StageId, stageHref, stagesFor } from "@/features/lab/stages";
 import { useProgress } from "@/features/progress/store";
 import { cn } from "@/lib/cn";
 import { Sprite } from "./sprite";
@@ -14,7 +14,7 @@ const TONES = {
 };
 
 type Props = {
-  unit: { slug: string; number: number };
+  unit: { slug: string; number: number; review: boolean };
   unitCount: number;
   stage: StageId;
   children: ReactNode;
@@ -23,7 +23,8 @@ type Props = {
 export function StageLayout({ unit, unitCount, stage, children }: Props) {
   const visit = useProgress((state) => state.visit);
   const currentStep = useRef<HTMLLIElement>(null);
-  const current = STAGES.findIndex((s) => s.id === stage);
+  const stages = stagesFor(unit);
+  const current = stages.findIndex((s) => s.id === stage);
 
   useEffect(() => visit(unit.slug, stage), [visit, unit.slug, stage]);
 
@@ -51,7 +52,7 @@ export function StageLayout({ unit, unitCount, stage, children }: Props) {
           className="relative order-1 min-w-0 flex-[1_1_100%] overflow-x-auto overflow-y-hidden md:order-none md:flex-[1_1_560px]"
         >
           <ol className="flex min-w-[660px] gap-1.5 pt-[50px] font-pixel text-[22px] leading-[22px]">
-            {STAGES.map((step, index) => {
+            {stages.map((step, index) => {
               const tone = TONES[step.tone];
               const isCurrent = index === current;
               return (
@@ -94,9 +95,9 @@ export function StageLayout({ unit, unitCount, stage, children }: Props) {
       </header>
       <p className="bg-[#163039] px-5 py-2 text-center text-soft sm:px-8">
         <span className="font-pixel text-chalk text-xl">
-          Step {current + 1} of {STAGES.length}
+          Step {current + 1} of {stages.length}
         </span>
-        <span className="ml-3">{STAGES[current]?.purpose}</span>
+        <span className="ml-3">{stages[current]?.purpose}</span>
       </p>
       {children}
     </>

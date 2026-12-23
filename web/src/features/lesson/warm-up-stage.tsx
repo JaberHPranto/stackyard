@@ -60,7 +60,7 @@ export function WarmUpStage({ unit, warmUp }: Props) {
             <div
               role="img"
               aria-label={`${answered} of ${total} answered`}
-              className="mb-2.5 flex gap-2"
+              className="mb-2.5 flex flex-wrap gap-2"
             >
               {warmUp.questions.map((q, i) => (
                 <Sprite
@@ -108,23 +108,31 @@ export function WarmUpStage({ unit, warmUp }: Props) {
           </div>
         </div>
 
-        <aside
-          aria-label="SQL from the example"
-          className="pixel-frame m-1 min-w-0 flex-[1_1_400px] bg-panel [--frame:var(--color-line)] max-sm:flex-[1_1_100%]"
-        >
-          <h2 className="px-[22px] pt-4 font-pixel text-[26px] leading-7">
-            From the example
-          </h2>
-          <pre className="overflow-x-auto px-[22px] pt-3.5 pb-[22px] font-mono text-[13px] leading-[26px]">
-            <SqlText sql={warmUp.reference} />
-          </pre>
-        </aside>
+        {warmUp.reference && (
+          <aside
+            aria-label="SQL from the example"
+            className="pixel-frame m-1 min-w-0 flex-[1_1_400px] bg-panel [--frame:var(--color-line)] max-sm:flex-[1_1_100%]"
+          >
+            <h2 className="px-[22px] pt-4 font-pixel text-[26px] leading-7">
+              From the example
+            </h2>
+            <pre className="overflow-x-auto px-[22px] pt-3.5 pb-[22px] font-mono text-[13px] leading-[26px]">
+              <SqlText sql={warmUp.reference} />
+            </pre>
+          </aside>
+        )}
       </div>
 
       <StageFooter>
-        <PixelLink tone="quiet" href={stageHref(unit, "example")}>
-          Back to the example
-        </PixelLink>
+        {warmUp.reference ? (
+          <PixelLink tone="quiet" href={stageHref(unit, "example")}>
+            Back to the example
+          </PixelLink>
+        ) : (
+          <PixelLink tone="quiet" href="/">
+            Back to the map
+          </PixelLink>
+        )}
         <div className="flex flex-wrap gap-5">
           {finished && (
             <PixelButton tone="quiet" onClick={startOver}>

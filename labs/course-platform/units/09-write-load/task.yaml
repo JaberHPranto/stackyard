@@ -1,0 +1,80 @@
+title: Save every place
+brief: "20,000 students are watching at once, and each player saves its place every 10 seconds. That's 2,000 saves a second, and each one is its own commit. The app can now collect them and send one list every second. Two players can send a place for the same lesson, some lists arrive late, and some students have just deleted their account. A report once needed the index on sent_at, but nobody runs it any more."
+operations:
+  - name: save_progress
+    params: [student_id, lesson_id, seconds, sent_at]
+    summary: Saves one place. Done for you
+  - name: get_progress
+    params: [student_id, lesson_id]
+    summary: Returns seconds. Done for you
+  - name: save_batch
+    params: [updates]
+    summary: "Saves a whole list. It's JSON, and each item has student_id, lesson_id, seconds and sent_at"
+starter:
+  schema: |
+    CREATE TABLE student (
+      id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL
+    );
+
+    CREATE TABLE lesson (
+      id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      title text NOT NULL
+    );
+
+    CREATE TABLE progress (
+      student_id bigint NOT NULL REFERENCES student (id),
+      lesson_id  bigint NOT NULL REFERENCES lesson (id),
+      seconds    integer NOT NULL CHECK (seconds >= 0),
+      sent_at    timestamptz NOT NULL,
+      PRIMARY KEY (student_id, lesson_id)
+    );
+
+    CREATE INDEX progress_sent_idx ON progress (sent_at);
+  operations: |
+    -- save_progress
+    INSERT INTO progress (student_id, lesson_id, seconds, sent_at)
+    VALUES (:student_id, :lesson_id, :seconds, :sent_at)
+    ON CONFLICT (student_id, lesson_id) DO UPDATE
+    SET seconds = EXCLUDED.seconds,
+        sent_at = EXCLUDED.sent_at
+    WHERE progress.sent_at < EXCLUDED.sent_at;
+
+    -- get_progress
+    SELECT seconds FROM progress
+    WHERE student_id = :student_id AND lesson_id = :lesson_id;
+
+    -- save_batch
+    -- uses :updates, a list such as
+    -- [{"student_id": 1, "lesson_id": 2, "seconds": 90,
+    --   "sent_at": "2026-12-01 10:00:01"}]
+checks:
+  - { id: saves-all, title: "A list of 2,000 places is saved" }
+  - { id: same-lesson, title: The newest place wins inside one list }
+  - { id: late-list, title: A list that arrives late doesn't undo a newer place }
+  - { id: deleted-student, title: A deleted student doesn't stop the others }
+  - { id: cheap-saves, title: No index has to change when a place is saved }
+boss:
+  name: The Flood
+  art: flood
+  scene: A beaver braces a wooden dam against a huge angry wave
+  beatenScene: A proud beaver beside calm water
+  measure: Commits to save one second of updates
+  start: 2000
+  target: 1
+  goal: Save all 2,000 in one commit to win
+  move: Every save is its own commit. How could 2,000 of them share one?
+  beaten: One list, one statement, one commit. The dam holds.
+# In order: a question, a pointer to the lesson, then the approach.
+hints:
+  - What could be wrong with one row in the list, and what should happen to all the others?
+  - The example's insert already handles duplicates and late readings. What did Chip suggest for the sensor that doesn't exist?
+  - Read the list with jsonb_to_recordset and join it to student. Use DISTINCT ON the student and lesson, newest first, then upsert only when the new time is later. Drop the index that nobody needs.
+card: Many changes in one statement and one commit, so they share the wait.
+reflection:
+  # Shown to every learner, whatever they write, until the coach is connected.
+  questions:
+    - The app now holds up to a second of places in memory. It crashes. What does a student notice, and is that all right?
+    - "Now the cost. You skip updates from students who don't exist. When could that hide a real problem, and how would you find out?"
+  closing: "Here's how I weigh it: losing a second of a video is nothing, so batching is an easy choice here. Skipping rows quietly worries me more. If a bug sent the wrong student ids, every save would look fine. I'd count the skipped rows and raise an alarm when the number jumps."
+  next: Next, there's no lesson. You'll design a whole database from a blank page.

@@ -55,16 +55,20 @@ units:
     title: Indexes and query plans
     region: Load Peaks
     outcome: Read a query plan, find the slow step and fix it
-    summary: "Boss: The Full Scan. It reads 5 million rows to find 120."
+    summary: "Boss: The Full Scan. It reads 200,000 rows to find 10."
     boss: true
+    card: { name: Composite index, art: lens }
   - slug: 09-write-load
     title: Write load and batching
     region: Load Peaks
     outcome: Handle more writes, and say what you risk
     summary: "Boss: The Flood. 2,000 progress updates arrive every second."
     boss: true
+    card: { name: Batch, art: crate }
   - slug: 10-review
     title: Review
     region: Solo Isle
     outcome: Design a database from a blank page
-    summary: No lesson and no example. Redesign a booking database from a blank page.
+    summary: No lesson and no example. Design a booking database from a blank page.
+    review: true
+    card: { name: Database designer, art: flag }

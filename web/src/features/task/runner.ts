@@ -5,7 +5,12 @@ export type CheckFailure = { tried: string; expected: string; got: string };
 export type CheckResult = { id: string; failure: CheckFailure | null };
 
 export type RunResult =
-  | { status: "finished"; checks: CheckResult[] }
+  | {
+      status: "finished";
+      checks: CheckResult[];
+      /** Only for boss units, when it could be measured. */
+      bossScore?: number;
+    }
   /** The submission can't be used, so no check could run. */
   | { status: "sql_error"; file: keyof Draft; message: string }
   /** The SQL never finished, such as a query that loops forever. */

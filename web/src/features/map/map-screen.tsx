@@ -7,7 +7,7 @@ import { PixelLink } from "@/components/pixel-button";
 import { Sprite } from "@/components/sprite";
 import type { MapUnit } from "@/features/lab/load";
 import type { Lab } from "@/features/lab/schema";
-import { STAGES, stageHref } from "@/features/lab/stages";
+import { stageHref, stagesFor } from "@/features/lab/stages";
 import {
   countStars,
   starsFor,
@@ -136,7 +136,9 @@ function UnitCard({
   unit: MapUnit;
   progress?: UnitProgress;
 }) {
-  const stage = STAGES.find((s) => s.id === progress?.stage) ?? STAGES[0];
+  const stages = stagesFor(unit);
+  const stage = stages.find((s) => s.id === progress?.stage) ?? stages[0];
+  if (!stage) return null;
   return (
     <section
       aria-live="polite"
@@ -151,7 +153,11 @@ function UnitCard({
       </div>
       {unit.available ? (
         <PixelLink tone="pass" href={stageHref(unit.slug, stage.id)}>
-          {progress ? `Continue: ${stage.label}` : "Start the lesson"}
+          {progress
+            ? `Continue: ${stage.label}`
+            : unit.review
+              ? "Start the review"
+              : "Start the lesson"}
         </PixelLink>
       ) : (
         <span className="font-pixel text-2xl text-[#4d6266]">
