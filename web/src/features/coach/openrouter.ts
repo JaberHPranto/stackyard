@@ -14,6 +14,9 @@ export function coachSettings() {
   return key && model ? { key, model } : null;
 }
 
+export const EMPTY_REPLY =
+  "The model sent an empty reply. Ask again, or try another one.";
+
 // A provider can fail after OpenRouter has already answered with status 200.
 const completion = z.object({
   error: z.object({ code: z.union([z.number(), z.string()]) }).optional(),
@@ -80,9 +83,7 @@ export async function askModel(
   }
   const reply = parsed.data?.choices?.[0]?.message.content?.trim();
   if (!reply) {
-    throw new CoachError(
-      "The model sent an empty reply. Ask again, or try another one.",
-    );
+    throw new CoachError(EMPTY_REPLY);
   }
   return reply;
 }

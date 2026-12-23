@@ -4,12 +4,19 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { GET, POST } from "@/app/api/coach/route";
 import { taskSchema } from "@/features/lab/schema";
-import { coachMessages } from "./prompt";
+import { coachMessages, readReply } from "./prompt";
 
 const LABS = path.join(import.meta.dirname, "../../../../labs");
 const KEY = "sk-or-test-key";
 const draft = { schema: "CREATE TABLE enrolment ();", operations: "" };
-const question = { unit: "04-constraints", solved: true, draft };
+const question = {
+  unit: "04-constraints",
+  solved: true,
+  draft,
+  answers: [],
+  asides: [],
+  text: "It stops a race.",
+};
 
 const ask = (body: unknown, site = "same-origin") =>
   POST(
@@ -39,11 +46,13 @@ afterEach(() => {
 
 it("returns the model's reply and never the key", async () => {
   openRouter.mockResolvedValue(
-    Response.json({ choices: [{ message: { content: " Good point. " } }] }),
+    Response.json({
+      choices: [{ message: { content: "ANSWER\n Good point. " } }],
+    }),
   );
-  const response = await ask({ ...question, answers: ["It stops a race."] });
+  const response = await ask(question);
   const text = await response.text();
-  expect(JSON.parse(text)).toEqual({ reply: "Good point." });
+  expect(JSON.parse(text)).toEqual({ reply: "Good point.", answered: true });
   expect(text).not.toContain(KEY);
 
   const [url, sent] = openRouter.mock.calls[0] ?? [];
@@ -62,7 +71,7 @@ it.each([
   openRouter.mockResolvedValue(
     Response.json({ error: { code, message: "no" } }, { status: code }),
   );
-  const response = await ask({ ...question, answers: ["Because"] });
+  const response = await ask(question);
   expect(response.status).toBe(502);
   expect((await response.json()).problem).toContain(words);
 });
@@ -72,30 +81,36 @@ it("notices an error or an empty reply inside a successful response", async () =
   openRouter.mockResolvedValueOnce(
     Response.json({ choices: [{ message: { content: null } }] }),
   );
-  const first = await ask({ ...question, answers: ["Because"] });
+  const first = await ask(question);
   expect((await first.json()).problem).toContain("Wait a minute");
-  const second = await ask({ ...question, answers: ["Because"] });
+  const second = await ask(question);
   expect((await second.json()).problem).toContain("empty reply");
 });
 
 it("spends nothing on requests it shouldn't answer", async () => {
-  const answers = ["Because"];
-  expect((await ask({ ...question, answers }, "cross-site")).status).toBe(403);
-  expect((await ask({ ...question, answers: [] })).status).toBe(400);
-  expect(
-    (await ask({ ...question, answers: ["x".repeat(4_001)] })).status,
-  ).toBe(400);
-  expect((await ask({ ...question, answers, unit: "../.." })).status).toBe(404);
-  expect((await ask({ ...question, answers: ["1", "2", "3"] })).status).toBe(
-    404,
-  );
+  const status = async (change: object, site?: string) =>
+    (await ask({ ...question, ...change }, site)).status;
+  expect(await status({}, "cross-site")).toBe(403);
+  expect(await status({ text: "" })).toBe(400);
+  expect(await status({ text: "x".repeat(4_001) })).toBe(400);
+  expect(await status({ unit: "../.." })).toBe(404);
+  expect(await status({ answers: ["1", "2"] })).toBe(404);
   vi.stubEnv("OPENROUTER_API_KEY", "");
-  expect((await ask({ ...question, answers })).status).toBe(503);
+  expect(await status({})).toBe(503);
   expect(await GET().json()).toEqual({ connected: false });
   expect(openRouter).not.toHaveBeenCalled();
 });
 
-it("tells the model which question is being answered", () => {
+it.each([
+  ["HELP\nThink of a shop.", "Think of a shop.", false],
+  ["**HELP**\n\nThink of a shop.", "Think of a shop.", false],
+  ["ANSWER: You're right.", "You're right.", true],
+  ["Helpful start. You're right.", "Helpful start. You're right.", true],
+])("reads %j", (content, reply, answered) => {
+  expect(readReply(content)).toEqual({ reply, answered });
+});
+
+it("tells the model which question this is about, and what was said", () => {
   const file = path.join(
     LABS,
     "course-platform/units/04-constraints/task.yaml",
@@ -103,11 +118,14 @@ it("tells the model which question is being answered", () => {
   const task = taskSchema.parse(parse(readFileSync(file, "utf8")));
   const [, message] = coachMessages(task, {
     ...question,
-    answers: ["first", "second"],
+    answers: ["first"],
+    asides: [{ text: "what?", reply: "Think of a shop." }],
+    text: "second",
   });
-  const text = message?.content ?? "";
-  expect(text).toContain(`Q: ${task.reflection.questions[0]}\nA: first`);
-  expect(text).toContain(`<question>\n${task.reflection.questions[1]}`);
-  expect(text).toContain("<answer>\nsecond");
-  expect(text).toContain(draft.schema);
+  const sent = message?.content ?? "";
+  expect(sent).toContain(`Q: ${task.reflection.questions[0]}\nA: first`);
+  expect(sent).toContain(`<question>\n${task.reflection.questions[1]}`);
+  expect(sent).toContain("Learner: what?\nYou: Think of a shop.");
+  expect(sent).toContain("<learner_wrote>\nsecond");
+  expect(sent).toContain(draft.schema);
 });

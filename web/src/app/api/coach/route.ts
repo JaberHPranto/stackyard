@@ -3,8 +3,9 @@ import {
   askModel,
   CoachError,
   coachSettings,
+  EMPTY_REPLY,
 } from "@/features/coach/openrouter";
-import { coachMessages } from "@/features/coach/prompt";
+import { coachMessages, readReply } from "@/features/coach/prompt";
 import { loadUnit } from "@/features/lab/load";
 
 // Settings are read when the app runs, not when it's built.
@@ -32,14 +33,16 @@ export async function POST(request: Request) {
   }
   const content = await loadUnit(parsed.data.unit);
   const question =
-    content?.task.reflection.questions[parsed.data.answers.length - 1];
+    content?.task.reflection.questions[parsed.data.answers.length];
   if (!content || !question) {
     return answer({ problem: "That question doesn't exist." }, 404);
   }
 
   try {
     const messages = coachMessages(content.task, parsed.data);
-    return answer({ reply: await askModel(settings, messages) });
+    const result = readReply(await askModel(settings, messages));
+    if (!result.reply) throw new CoachError(EMPTY_REPLY);
+    return answer(result);
   } catch (error) {
     if (!(error instanceof CoachError)) throw error;
     return answer({ problem: error.message }, 502);

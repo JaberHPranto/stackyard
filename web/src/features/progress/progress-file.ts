@@ -15,6 +15,9 @@ const unitProgress = z.object({
   solvedWithHints: count.nullable(),
   reflection: z.array(z.string()),
   replies: z.array(z.string().nullable()).default(NEW_UNIT.replies),
+  asides: z
+    .array(z.object({ question: count, text: z.string(), reply: z.string() }))
+    .default(NEW_UNIT.asides),
   explained: z.boolean(),
   draft: z.object({ schema: z.string(), operations: z.string() }),
 }) satisfies z.ZodType<UnitProgress>;
