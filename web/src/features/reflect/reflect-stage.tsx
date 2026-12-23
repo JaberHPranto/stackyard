@@ -6,6 +6,7 @@ import { PixelButton, PixelLink } from "@/components/pixel-button";
 import { RichText } from "@/components/rich-text";
 import { Sprite } from "@/components/sprite";
 import { StageMain } from "@/components/stage-layout";
+import { askChip, useCoachConnected } from "@/features/coach/use-coach";
 import type { Lesson, Sources, Task } from "@/features/lab/schema";
 import { stageHref } from "@/features/lab/stages";
 import { starsFor, type UnitProgress } from "@/features/progress/progress";
@@ -45,7 +46,35 @@ export function ReflectStage({
   const [text, setText] = useState("");
   const { questions } = reflection;
   const answers = progress.reflection;
-  const done = answers.length >= questions.length;
+  const connected = useCoachConnected();
+  // The answer Chip is reading, or the one he couldn't reply to.
+  const [asking, setAsking] = useState<number | null>(null);
+  const [problem, setProblem] = useState<{ at: number; text: string } | null>(
+    null,
+  );
+  const done = answers.length >= questions.length && asking === null;
+
+  async function ask(at: number, upTo: string[]) {
+    setAsking(at);
+    setProblem(null);
+    const result = await askChip({
+      unit,
+      answers: upTo,
+      solved: starsFor(progress).solved,
+      draft: progress.draft,
+    });
+    setAsking(null);
+    if ("problem" in result) {
+      setProblem({ at, text: result.problem });
+      return;
+    }
+    const saved = useProgress.getState().units[unit]?.replies ?? [];
+    update(unit, {
+      replies: questions.map((_, index) =>
+        index === at ? result.reply : (saved[index] ?? null),
+      ),
+    });
+  }
 
   function send(event: FormEvent) {
     event.preventDefault();
@@ -57,6 +86,7 @@ export function ReflectStage({
       explained: next.length >= questions.length,
     });
     setText("");
+    if (connected) ask(next.length - 1, next);
   }
 
   return (
@@ -67,19 +97,33 @@ export function ReflectStage({
             Explain it to Chip
           </h1>
           <div aria-live="polite" className="flex flex-col gap-[26px]">
-            {questions.slice(0, answers.length + 1).map((question, index) => (
-              <Fragment key={question}>
-                <ChipLine text={question} />
-                {answers[index] && (
-                  <p className="ml-[52px] whitespace-pre-wrap bg-raised px-5 pt-3.5 pb-4 text-base leading-[25px] sm:ml-[106px]">
-                    {answers[index]}
-                  </p>
-                )}
-              </Fragment>
-            ))}
+            {questions
+              .slice(0, asking === null ? answers.length + 1 : answers.length)
+              .map((question, index) => (
+                <Fragment key={question}>
+                  <ChipLine text={question} />
+                  {answers[index] && (
+                    <p className="ml-[52px] whitespace-pre-wrap bg-raised px-5 pt-3.5 pb-4 text-base leading-[25px] sm:ml-[106px]">
+                      {answers[index]}
+                    </p>
+                  )}
+                  {answers[index] && (
+                    <Reply
+                      text={progress.replies[index] ?? null}
+                      asking={asking === index}
+                      problem={problem?.at === index ? problem.text : null}
+                      onAsk={
+                        connected && asking === null
+                          ? () => ask(index, answers.slice(0, index + 1))
+                          : undefined
+                      }
+                    />
+                  )}
+                </Fragment>
+              ))}
             {done && <ChipLine text={reflection.closing} />}
           </div>
-          {ready && !done && (
+          {ready && answers.length < questions.length && asking === null && (
             <form onSubmit={send}>
               <label htmlFor="reflection" className="sr-only">
                 Your answer to Chip
@@ -128,6 +172,13 @@ export function ReflectStage({
               <p className="mt-2.5 text-muted">
                 Chip doesn't grade this. The star is for thinking it through.
               </p>
+              {connected !== null && (
+                <p className="mt-2.5 text-muted">
+                  {connected
+                    ? "Your answer and your SQL are sent to OpenRouter, so Chip can reply."
+                    : "Chip isn't connected, so he won't reply to what you write. The README shows how to connect him."}
+                </p>
+              )}
             </section>
           )}
         </aside>
@@ -142,12 +193,43 @@ export function ReflectStage({
   );
 }
 
+type ReplyProps = {
+  text: string | null;
+  asking: boolean;
+  problem: string | null;
+  /** Missing when Chip can't be asked right now. */
+  onAsk?: () => void;
+};
+
+/** What Chip says about one answer, or a way to ask him. */
+function Reply({ text, asking, problem, onAsk }: ReplyProps) {
+  if (asking) {
+    return (
+      <p className="ml-[52px] text-muted sm:ml-[106px]">
+        Chip is reading your answer…
+      </p>
+    );
+  }
+  if (text) return <ChipLine text={text} />;
+  if (!problem && !onAsk) return null;
+  return (
+    <div className="ml-[52px] sm:ml-[106px]">
+      {problem && <p className="mb-4 text-fail-text">{problem}</p>}
+      {onAsk && (
+        <PixelButton tone="quiet" onClick={onAsk} className="ml-1">
+          {problem ? "Ask again" : "Ask Chip about this"}
+        </PixelButton>
+      )}
+    </div>
+  );
+}
+
 function ChipLine({ text }: { text: string }) {
   return (
     <div className="flex items-end gap-2 sm:gap-[18px]">
       <Sprite name="chip-head" className="sm:hidden" />
       <Sprite name="chip-head" scale={2} className="max-sm:hidden" />
-      <p className="pixel-frame m-1 min-w-0 flex-1 bg-chalk px-5 pt-3.5 pb-4 text-base text-coal leading-[25px] [--frame:var(--color-task)]">
+      <p className="pixel-frame m-1 min-w-0 flex-1 whitespace-pre-line bg-chalk px-5 pt-3.5 pb-4 text-base text-coal leading-[25px] [--frame:var(--color-task)]">
         <RichText text={text} />
       </p>
     </div>

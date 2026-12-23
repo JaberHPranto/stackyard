@@ -9,6 +9,8 @@ export type UnitProgress = {
   /** Null until real checks pass. Records the hints used at that moment. */
   solvedWithHints: number | null;
   reflection: string[];
+  /** Chip's reply to each answer. Null when he wasn't asked or didn't answer. */
+  replies: Array<string | null>;
   explained: boolean;
   draft: Draft;
 };
@@ -19,6 +21,7 @@ export const NEW_UNIT: UnitProgress = {
   hintsOpened: 0,
   solvedWithHints: null,
   reflection: [],
+  replies: [],
   explained: false,
   draft: { schema: "", operations: "" },
 };

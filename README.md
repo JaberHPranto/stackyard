@@ -60,18 +60,32 @@ Each unit has three stars: one for passing the checks, one for passing without h
 
 ### What doesn't work yet
 
-- **Chip's replies in Reflect are scripted.** They don't depend on what you write.
+- **Chip doesn't reply in Reflect until you [connect him](#connect-chip).**
 - **Units 8 and 9 measure work, not time.** Postgres in a browser has no network or disk to wait for, so they count pages and commits, which come out the same on every computer.
 
 ### Your progress
 
-Progress and SQL drafts are saved in the browser you use. They don't move between computers or browsers, and clearing site data deletes them. Always use the same address, because the browser treats `localhost:3000`, `127.0.0.1:3000` and `127.0.0.1:3001` as different sites.
+Progress and SQL drafts are saved in the browser you use, and clearing site data deletes them. Choose **Backup** at the top of the map to save everything to a file, or to load it in another browser. Always use the same address, because the browser treats `localhost:3000`, `127.0.0.1:3000` and `127.0.0.1:3001` as different sites.
 
 To start again, run this in the browser console, then reload:
 
 ```js
 localStorage.removeItem("stackyard-progress")
 ```
+
+### Connect Chip
+
+Chip can read what you write in Reflect, look at your SQL, and tell you what you missed. He uses [OpenRouter](https://openrouter.ai), so you need an account with some credit. Each reply costs a little, and everything else works without him.
+
+1. In `web/`, copy the example settings: `cp .env.example .env.local`
+2. Create a key at <https://openrouter.ai/settings/keys> and paste it after `OPENROUTER_API_KEY=`. Give the key a small credit limit there.
+3. Restart the app. With Docker, run `docker compose up -d` again. It needs Docker Compose 2.24 or newer.
+
+To use another model, change `OPENROUTER_MODEL` to any id from <https://openrouter.ai/models>.
+
+- **Your key stays on your computer.** Git ignores `.env.local`, and the key is never sent to the browser.
+- **What is sent:** your answers in that unit, your SQL and the task text, each time Chip replies.
+- **Chip can be wrong.** He never decides if you pass. The checks do that.
 
 ### If something goes wrong
 

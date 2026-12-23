@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { MapUnit } from "@/features/lab/load";
+import { BackupDialog } from "@/features/progress/backup-dialog";
 import { countStars, STARS_PER_UNIT } from "@/features/progress/progress";
 import { useAllProgress } from "@/features/progress/store";
 import { cn } from "@/lib/cn";
@@ -49,6 +50,7 @@ export function LabHeader({ title, units, view }: Props) {
             </Link>
           ))}
         </nav>
+        <BackupDialog />
         <span className="flex items-center gap-2.5">
           <Sprite name="star" scale={2} />
           {stars} of {units.length * STARS_PER_UNIT} stars

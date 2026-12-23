@@ -274,5 +274,5 @@ Step 2 is the decision point. If learning unit 3 this way doesn’t feel better 
 
 ## Open questions
 
-- [ ] Which model runs the coach: Claude or one through OpenRouter?
+- [x] Which model runs the coach: Claude or one through OpenRouter? **OpenRouter.** The model is a setting, `OPENROUTER_MODEL`.
 - [ ] Should lessons be in English only, or include Bangla explanations?
