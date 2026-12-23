@@ -35,7 +35,7 @@ export function ProblemStage({ unit, goals, problem }: Props) {
           </p>
         </ChipSays>
         <DataTable
-          name={problem.table.name}
+          name={fix?.name ?? problem.table.name}
           columns={table.columns}
           rows={table.rows}
           className="flex-[1_1_520px]"

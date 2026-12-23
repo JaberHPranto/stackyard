@@ -23,7 +23,7 @@ Do these in order.
 | Unit | You can... | Needs | Based on | Status |
 | --- | --- | --- | --- | --- |
 | 1. Entities and attributes | decide what gets a table and what gets a column | – | Docs [5.1](https://www.postgresql.org/docs/current/ddl-basics.html), [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html), [8.1](https://www.postgresql.org/docs/current/datatype-numeric.html) | Ready |
-| 2. Keys and one-to-many | point one table at another, and keep children in order | 1 | Docs [5.5.4 and 5.5.5](https://www.postgresql.org/docs/current/ddl-constraints.html) | Planned |
+| 2. Keys and one-to-many | point one table at another, and keep children in order | 1 | Docs [3.3](https://www.postgresql.org/docs/current/tutorial-fk.html), [5.1](https://www.postgresql.org/docs/current/ddl-basics.html), [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html) | Ready |
 | 3. Many-to-many | link two tables that can each have many of the other | 2 | Docs [5.5](https://www.postgresql.org/docs/current/ddl-constraints.html), [11.3](https://www.postgresql.org/docs/17/indexes-multicolumn.html) | Ready |
 
 ### Part 2: keep it correct

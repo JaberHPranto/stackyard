@@ -20,7 +20,7 @@ units:
     region: Model Meadow
     outcome: Point one table at another, and keep its rows in order
     summary: Learn from blog posts and comments, then order the lessons in a course.
-    card: { name: Primary key, art: key }
+    card: { name: Foreign key, art: key }
   - slug: 03-many-to-many
     title: Many-to-many
     region: Model Meadow

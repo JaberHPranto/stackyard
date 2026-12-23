@@ -5,6 +5,7 @@ import { StageFooter, StageMain } from "@/components/stage-layout";
 import type { Concept } from "@/features/lab/schema";
 import { stageHref } from "@/features/lab/stages";
 import { LinkGrid } from "./link-grid";
+import { PickParent } from "./pick-parent";
 import { SortFacts } from "./sort-facts";
 
 type Props = { unit: string; concept: Concept };
@@ -19,11 +20,7 @@ export function ConceptStage({ unit, concept }: Props) {
         </p>
       </ChipSays>
 
-      {concept.kind === "link-grid" ? (
-        <LinkGrid concept={concept} />
-      ) : (
-        <SortFacts concept={concept} />
-      )}
+      <Activity concept={concept} />
 
       <StageFooter>
         <PixelLink tone="quiet" href={stageHref(unit, "problem")}>
@@ -35,4 +32,15 @@ export function ConceptStage({ unit, concept }: Props) {
       </StageFooter>
     </StageMain>
   );
+}
+
+function Activity({ concept }: { concept: Concept }) {
+  switch (concept.kind) {
+    case "link-grid":
+      return <LinkGrid concept={concept} />;
+    case "sort-facts":
+      return <SortFacts concept={concept} />;
+    case "pick-parent":
+      return <PickParent concept={concept} />;
+  }
 }
