@@ -18,12 +18,14 @@ import { checkSetup, runTry, type TryResult } from "./example-db";
 type Example = Lesson["example"];
 type Props = { unit: string; example: Example; sql: string };
 
+type SetupFailure = Extract<TryResult, { status: "setup_failed" }>;
+
+/** `by` says which button was pressed, so its result can show up beside it. */
 type Output =
   | { kind: "idle" }
-  | { kind: "running" }
-  | { kind: "created" }
-  | { kind: "try"; index: number; result: TryResult }
-  | { kind: "engine_failed" };
+  | { kind: "running" | "engine_failed"; by: "run" | "try" }
+  | { kind: "checked"; by: "run"; failure: SetupFailure | null }
+  | { kind: "tried"; by: "try"; index: number; result: TryResult };
 
 const plain = (values: string[]) =>
   values.map((value) => ({ value, wrong: false }));
@@ -35,29 +37,29 @@ export function ExampleStage({ unit, example, sql }: Props) {
   const setup = { schema, seed: example.seed };
   const running = output.kind === "running";
 
-  async function run(work: () => Promise<Output>) {
+  async function start(by: "run" | "try", work: () => Promise<Output>) {
     if (running) return;
-    setOutput({ kind: "running" });
+    setOutput({ kind: "running", by });
     try {
       setOutput(await work());
     } catch {
-      setOutput({ kind: "engine_failed" });
+      setOutput({ kind: "engine_failed", by });
     }
   }
 
   const createTables = () =>
-    run(async () => {
-      const failure = await checkSetup(setup);
-      return failure
-        ? { kind: "try", index: -1, result: failure }
-        : { kind: "created" };
-    });
+    start("run", async () => ({
+      kind: "checked",
+      by: "run",
+      failure: await checkSetup(setup),
+    }));
 
   const attempt = (index: number) =>
-    run(async () => {
+    start("try", async () => {
       const chosen = example.tries[index];
       if (!chosen) return { kind: "idle" };
-      return { kind: "try", index, result: await runTry(setup, chosen) };
+      const result = await runTry(setup, chosen);
+      return { kind: "tried", by: "try", index, result };
     });
 
   function edit(next: string) {
@@ -101,6 +103,12 @@ export function ExampleStage({ unit, example, sql }: Props) {
             <PixelButton onClick={createTables} disabled={running}>
               Run
             </PixelButton>
+          </div>
+          <div
+            aria-live="polite"
+            className="min-h-12 border-white/8 border-b bg-[#163039] px-6 py-3"
+          >
+            <RunResult output={output} />
           </div>
           <LazySqlEditor
             label="Worked example SQL"
@@ -162,7 +170,7 @@ export function ExampleStage({ unit, example, sql }: Props) {
               <ChoiceButton
                 key={option.label}
                 state={
-                  output.kind === "try" && output.index === index
+                  output.kind === "tried" && output.index === index
                     ? "picked"
                     : "idle"
                 }
@@ -178,7 +186,7 @@ export function ExampleStage({ unit, example, sql }: Props) {
           aria-live="polite"
           className="min-h-[180px] min-w-0 flex-[1.4_1_460px] max-sm:flex-[1_1_100%]"
         >
-          <ExampleOutput output={output} tries={example.tries} />
+          <TryOutput output={output} tries={example.tries} />
         </div>
       </section>
 
@@ -199,44 +207,72 @@ const SETUP_HELP = {
   seed: "Your tables were created, but the sample rows don't fit them. Reset the example to get back to a version that works.",
 };
 
-function ExampleOutput({
+function RunResult({ output }: { output: Output }) {
+  if (output.kind === "idle" || output.by === "try") {
+    return (
+      <p className="text-muted">Press Run to create these tables for real.</p>
+    );
+  }
+  switch (output.kind) {
+    case "running":
+      return <Running />;
+    case "engine_failed":
+      return <EngineFailed />;
+    case "checked":
+      return output.failure ? (
+        <SetupError failure={output.failure} />
+      ) : (
+        <p className="text-pass">
+          Your SQL works. The tables were created and the sample rows fit.
+        </p>
+      );
+  }
+}
+
+function Running() {
+  return (
+    <p className="text-muted">
+      Running… The first run takes a moment to start Postgres.
+    </p>
+  );
+}
+
+function EngineFailed() {
+  return (
+    <p className="text-fail-text">
+      Postgres didn't start in this browser. Reload the page and run it again.
+    </p>
+  );
+}
+
+function SetupError({ failure }: { failure: SetupFailure }) {
+  return (
+    <>
+      <ErrorLine text={failure.error} />
+      <p className="mt-2.5 text-soft">{SETUP_HELP[failure.step]}</p>
+    </>
+  );
+}
+
+function TryOutput({
   output,
   tries,
 }: {
   output: Output;
   tries: Example["tries"];
 }) {
+  if (output.kind === "idle" || output.by === "run") {
+    return <p className="text-muted">Pick one to see what Postgres does.</p>;
+  }
   switch (output.kind) {
-    case "idle":
-      return <p className="text-muted">Results show up here.</p>;
     case "running":
-      return (
-        <p className="text-muted">
-          Running… The first run takes a moment to start Postgres.
-        </p>
-      );
-    case "created":
-      return (
-        <p className="text-pass">
-          Your SQL works. The tables were created and the sample rows fit.
-        </p>
-      );
+      return <Running />;
     case "engine_failed":
-      return (
-        <p className="text-fail-text">
-          Postgres didn't start in this browser. Reload the page and run it
-          again.
-        </p>
-      );
-    case "try": {
+      return <EngineFailed />;
+    case "tried": {
       const { result } = output;
       if (result.status === "setup_failed") {
-        return (
-          <>
-            <ErrorLine text={result.error} />
-            <p className="mt-2.5 text-soft">{SETUP_HELP[result.step]}</p>
-          </>
-        );
+        return <SetupError failure={result} />;
       }
       const attempt = tries[output.index];
       if (!attempt) return null;
